@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light dark;
+  --bg: #eff4f4;
+  --card: #fff;
+  --ink: #172827;
+  --muted: #3e5653;
+  --accent: #075952;
+  --on-accent: #fff;
+  --line: #6b8783;
+  --soft: #e3f1ee;
+  --focus: #874600;
+  font: 100%/1.55 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13201f;
+    --card: #1c2d2b;
+    --ink: #f0f8f6;
+    --muted: #c1d4d1;
+    --accent: #9ae5d5;
+    --on-accent: #102824;
+    --line: #88a7a1;
+    --soft: #29423e;
+    --focus: #ffd18d;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+.container { width: min(calc(100% - 2rem), 58rem); margin-inline: auto; }
+.hero { background: var(--soft); border-bottom: 1px solid var(--line); padding: 2.5rem 0 1.75rem; }
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 .65rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); max-width: 19ch; letter-spacing: -.035em; }
+h2 { font-size: clamp(1.25rem, 2.8vw, 1.55rem); }
+h3 { font-size: 1.15rem; margin-top: 1.2rem; }
+p { margin: 0 0 .85rem; }
+.hero p, footer, .session-meta, .field p { color: var(--muted); }
+main { padding-top: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1rem, 3vw, 1.8rem); margin-bottom: 1rem; }
+.field { display: grid; gap: .35rem; align-content: start; }
+form, .grid { display: grid; gap: .85rem; }
+.grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+label, summary { font-weight: 650; }
+summary { color: var(--accent); cursor: pointer; min-height: 2.75rem; padding-block: .55rem; }
+details { margin-top: .8rem; }
+textarea, select, button { font: inherit; }
+textarea, select {
+  width: 100%; min-height: 2.75rem; border-radius: .4rem;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: .6rem;
+}
+textarea { resize: vertical; }
+a { color: var(--accent); text-underline-offset: .2em; }
+button {
+  max-width: 100%; min-height: 2.75rem; padding: .55rem .95rem;
+  border: 1px solid var(--accent); border-radius: .45rem;
+  background: var(--accent); color: var(--on-accent); cursor: pointer; font-weight: 700;
+}
+button.secondary { background: var(--card); color: var(--accent); }
+button:disabled { opacity: .7; cursor: default; }
+.actions, .session-meta { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.session-meta { justify-content: space-between; margin-bottom: .85rem; }
+.session-meta p { margin: 0; }
+#sayac { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+#tempo { display: block; }
+#kategori { color: var(--accent); font-weight: 700; }
+.check { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; width: fit-content; }
+.check input { margin: 0; inline-size: 1.1rem; block-size: 1.1rem; accent-color: var(--accent); }
+fieldset { min-width: 0; margin: .7rem 0 0; padding: .7rem; border: 1px solid var(--line); border-radius: .45rem; }
+legend { padding-inline: .35rem; font-weight: 650; }
+:focus-visible, [tabindex="-1"]:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+.status:empty { margin: 0; }
+.status:not(:empty), #ipucu { background: var(--soft); padding: .7rem; border-radius: .45rem; }
+#ipucu { margin-top: .7rem; }
+.badge { display: inline-block; padding: .1rem .55rem; border-radius: .35rem; background: var(--soft); color: var(--accent); font-weight: 700; }
+.preserve { white-space: pre-wrap; }
+#rapor-icerik, .preserve { overflow-wrap: anywhere; }
+blockquote { margin-inline: .25rem; padding-inline-start: .8rem; border-inline-start: 3px solid var(--line); }
+footer { padding-block: .6rem 2rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  :root { --ink: #000; --muted: #222; --card: #fff; --bg: #fff; --soft: #fff; --line: #555; --accent: #000; }
+  body, .container { width: auto; padding: 0; margin: 0; }
+  body > :not(main), main > :not(#rapor), .print-hide { display: none !important; }
+  #rapor { border: 0; padding: 0; margin: 0; }
+  h2, h3, h4 { break-after: avoid; }
+}

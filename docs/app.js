@@ -1,0 +1,424 @@
+import { olcutler, raporOlustur, markdownRapor, puanYaz } from './lib/prova.js';
+import { istemOlustur, claudeDogrula } from './lib/claude.js';
+import { oturumBaslat, sureBilgisi, yanitKaydet } from './lib/oturum.js';
+
+const byId = id => document.getElementById(id);
+const storageKey = 'tez-savunma-simulatoru-veri-v1';
+const fields = ['ozet', 'taslak', 'alan', 'tur', 'sure'];
+const selfKeys = ['aciklik', 'kanit', 'tutarlilik', 'ozguven'];
+const optionalFields = ['canli-yanitlar', 'claude-json'];
+const form = byId('ayarlar');
+let oturum = null;
+let claude = null;
+let timer = null;
+
+function create(tag, text, parent) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (parent) parent.append(element);
+  return element;
+}
+
+function status(message) {
+  byId('durum').textContent = message;
+}
+
+function inputData() {
+  return Object.fromEntries(fields.map(key => [key, byId(key).value.trim()]));
+}
+
+function writtenRecords() {
+  return (oturum?.kayitlar ?? []).filter(item => item.yanit?.trim());
+}
+
+function save() {
+  if (!byId('sakla').checked) return;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      input: inputData(), oturum, claude,
+      draft: {
+        yanit: byId('yanit').value, sesli: byId('sesli').checked,
+        puanlar: Object.fromEntries(selfKeys.map(key => [key, byId('puan-' + key).value]))
+      },
+      optional: Object.fromEntries(optionalFields.map(key => [key, byId(key).value]))
+    }));
+  } catch {
+    status('Tarayıcı verileri saklayamadı. Prova bu sayfada çalışmaya devam eder.');
+  }
+}
+
+function removeSaved() {
+  try {
+    localStorage.removeItem(storageKey);
+    return true;
+  } catch {
+    status('Tarayıcı saklanan kopyanın silinmesine izin vermedi.');
+    return false;
+  }
+}
+
+function active() {
+  return Boolean(oturum && oturum.asama !== 'bitti');
+}
+
+function renderControls() {
+  const locked = active();
+  byId('prova').hidden = !locked;
+  for (const id of [...fields, 'ornek', 'baslat']) byId(id).disabled = locked;
+  byId('baslat').textContent = oturum?.asama === 'bitti' ? 'Yeni çevrimdışı prova başlat' : 'Çevrimdışı provayı başlat';
+}
+
+for (const key of selfKeys) {
+  const field = create('div', undefined, byId('puanlar'));
+  field.className = 'field';
+  const label = create('label', olcutler[key], field);
+  const select = create('select', undefined, field);
+  select.id = 'puan-' + key;
+  select.required = true;
+  label.htmlFor = select.id;
+  create('option', 'Puan seçin', select).value = '';
+  for (let value = 1; value <= 5; value++) create('option', String(value), select);
+}
+
+function formatTime(total) {
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function tick() {
+  if (!active()) return;
+  const { kalan, soruBasi } = sureBilgisi(oturum, Date.now());
+  byId('sayac').textContent = `${formatTime(kalan)} kaldı`;
+  byId('tempo').textContent = `Soru başına öneri: ${formatTime(soruBasi)}`;
+  if (kalan === 0) finish('Prova süresi doldu.');
+}
+
+function badge(name, parent) {
+  create('span', name, parent).className = 'badge';
+}
+
+function list(parent, values, ordered = false) {
+  const items = create(ordered ? 'ol' : 'ul', undefined, parent);
+  for (const value of values) create('li', value, items);
+}
+
+function renderQuestion(focus = true) {
+  const record = oturum.kayitlar[oturum.index];
+  byId('sira').textContent = `Soru ${oturum.index + 1} / ${oturum.kayitlar.length}`;
+  byId('kategori').textContent = `${record.soru.kategori} · Zorluk ${record.soru.zorluk}/3`;
+  byId('soru').textContent = record.soru.soru;
+  byId('yanit').value = '';
+  byId('yanit').setCustomValidity('');
+  byId('sesli').checked = false;
+  byId('yanit-form').hidden = false;
+  byId('degerlendirme').hidden = true;
+  if (focus) byId('soru').focus();
+}
+
+function renderEvaluation(focus = true) {
+  const record = oturum.kayitlar[oturum.index];
+  byId('yanit-form').hidden = true;
+  byId('degerlendirme').hidden = false;
+  byId('yanit-ozeti').textContent = record.sesli ? 'Sesli yanıt kaydedildi. Öz puanlarınızı kendi yanıtınıza göre verin.' : record.yanit;
+  byId('ipucu-dugme').setAttribute('aria-expanded', 'false');
+  byId('ipucu-dugme').textContent = 'İpucunu göster';
+  byId('ipucu').hidden = true;
+  byId('ipucu').textContent = record.soru.ipucu;
+  const rules = byId('kural');
+  rules.replaceChildren();
+  if (!record.sesli) {
+    badge('Kural', rules);
+    if (record.geriBildirim.length) list(rules, record.geriBildirim.map(item => item.metin));
+    else create('p', 'Bu yanıtta kural uyarısı bulunamadı.', rules);
+  }
+  byId('puan-form').reset();
+  byId('ileri').textContent = oturum.index + 1 === oturum.kayitlar.length ? 'Raporu göster' : 'Sonraki soru';
+  if (focus) byId('deger-baslik').focus();
+}
+
+function renderReport(focus = false) {
+  const root = byId('rapor-icerik');
+  root.replaceChildren();
+  const finished = oturum?.asama === 'bitti';
+  byId('rapor').hidden = !finished && !claude;
+  if (finished) {
+    const { kayitlar, neden } = oturum;
+    const { kategorilerVePuanlar, zayif, tekrar } = raporOlustur(kayitlar);
+    create('p', neden, root);
+    create('h3', 'Kategori bazında öz değerlendirme', root);
+    if (kategorilerVePuanlar.length) {
+      list(root, kategorilerVePuanlar.map(item => `${item.kategori} · ${Object.entries(item.ortalamalar)
+        .map(([key, value]) => `${olcutler[key]} ${puanYaz(value)}/5`).join(' · ')}`));
+    } else {
+      create('p', 'Puanlanmış soru yok.', root);
+    }
+    create('h3', 'Zayıf kategoriler', root);
+    if (zayif.length) list(root, zayif.map(item => `${item.kategori} · ${puanYaz(item.ortalama)}/5`));
+    else create('p', 'Ortalaması 3’ün altında olan puanlanmış kategori yok.', root);
+    create('h3', 'Tekrar çalışılacak sorular', root);
+    if (tekrar.length) list(root, tekrar.map(item => item.soru.soru));
+    else create('p', 'Tekrar için işaretlenen soru yok.', root);
+    create('h3', 'Oturum kaydı', root);
+    for (const record of kayitlar) {
+      const block = create('div', undefined, root);
+      create('h4', record.soru.soru, block);
+      create('p', record.sesli ? 'Sesli yanıt' : record.yanit?.trim() ? record.yanit : 'Yanıtlanmadı.', block).className = 'preserve';
+      if (record.geriBildirim?.length) {
+        badge('Kural', block);
+        list(block, record.geriBildirim.map(item => item.metin));
+      }
+    }
+  }
+  if (claude) {
+    const { veri, atilan } = claude;
+    create('h3', 'Jüri değerlendirmesi', root);
+    badge('Claude', root);
+    create('p', veri.genel, root).className = 'preserve';
+    list(root, Object.entries(veri.olcutler).map(([key, value]) => `${olcutler[key]} ${value}/5`));
+    create('p', `Alıntısı doğrulanamadığı için atlanan öğe: ${atilan}`, root);
+    for (const item of veri.sorular) {
+      create('h4', item.soru, root);
+      create('blockquote', item.alinti, root).className = 'preserve';
+      list(root, [`Güçlü yön — ${item.guclu}`, `Geliştirme — ${item.gelistir}`, `Takip sorusu — ${item.takip_sorusu}`]);
+    }
+    if (veri.calisma_plani.length) {
+      create('h4', 'Çalışma planı', root);
+      list(root, veri.calisma_plani, true);
+    }
+  }
+  if (focus) byId('rapor-baslik').focus();
+}
+
+function finish(reason) {
+  if (oturum.asama === 'yanit' && (byId('yanit').value.trim() || byId('sesli').checked)) {
+    yanitKaydet(oturum, byId('yanit').value, byId('sesli').checked);
+  }
+  clearInterval(timer);
+  oturum.asama = 'bitti';
+  oturum.neden = reason;
+  renderControls();
+  renderReport(true);
+  status(reason);
+  save();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timer = setInterval(tick, 250);
+  tick();
+}
+
+function validateInput() {
+  const summary = byId('ozet');
+  summary.setCustomValidity(summary.value.trim() ? '' : 'Tez veya proje özetinizi yazın.');
+  return form.reportValidity();
+}
+
+byId('ozet').addEventListener('input', () => byId('ozet').setCustomValidity(''));
+form.addEventListener('input', save);
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (active() || !validateInput()) return;
+  const now = Date.now();
+  oturum = oturumBaslat(inputData(), now, now);
+  claude = null;
+  for (const key of optionalFields) byId(key).value = '';
+  byId('istem').value = '';
+  byId('istem-alani').hidden = true;
+  renderControls();
+  renderReport();
+  renderQuestion();
+  startTimer();
+  status('Prova başladı.');
+  save();
+});
+
+byId('ornek').addEventListener('click', () => {
+  byId('ozet').value = 'Bu kurgusal bitirme projesi, ortak bir çalışma alanındaki boş masa sayısını anonim sayaç verileriyle tahmin etmeyi amaçlar. Makine öğrenmesi modeli geçmiş saatlik ölçümlerle eğitildi. Veri kronolojik olarak eğitim ve test kümelerine ayrıldı. Test kümesinde ortalama mutlak hata 3,2 masaydı. Tek mekânda veri toplanması ve tatil haftalarının az olması sonuçların genellenmesini sınırlar.';
+  byId('taslak').value = 'Problem ve amaç\nVeri toplama ve bölme\nModel ve karşılaştırma\nBulgular ve sınırlılıklar';
+  byId('alan').value = 'Mühendislik';
+  byId('tur').value = 'Bitirme projesi';
+  byId('sure').value = '10';
+  byId('ozet').setCustomValidity('');
+  status('Kurgusal bitirme projesi örneği dolduruldu.');
+  save();
+});
+
+const clearAnswerValidity = () => byId('yanit').setCustomValidity('');
+byId('yanit').addEventListener('input', clearAnswerValidity);
+byId('sesli').addEventListener('change', clearAnswerValidity);
+byId('yanit-form').addEventListener('input', save);
+byId('yanit-form').addEventListener('submit', event => {
+  event.preventDefault();
+  tick();
+  if (!active()) return;
+  const input = byId('yanit');
+  if (!input.value.trim() && !byId('sesli').checked) {
+    input.setCustomValidity('Bir yanıt yazın veya sesli yanıtladığınızı işaretleyin.');
+    input.reportValidity();
+    return;
+  }
+  yanitKaydet(oturum, input.value, byId('sesli').checked);
+  renderEvaluation();
+  save();
+});
+
+byId('ipucu-dugme').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const hint = byId('ipucu');
+  hint.hidden = !hint.hidden;
+  button.setAttribute('aria-expanded', String(!hint.hidden));
+  button.textContent = hint.hidden ? 'İpucunu göster' : 'İpucunu gizle';
+});
+
+function saveScores() {
+  oturum.kayitlar[oturum.index].puanlar = Object.fromEntries(
+    selfKeys.map(key => [key, Number(byId('puan-' + key).value)]));
+}
+
+byId('puan-form').addEventListener('input', save);
+byId('puan-form').addEventListener('submit', event => {
+  event.preventDefault();
+  tick();
+  if (!active()) return;
+  saveScores();
+  if (oturum.index + 1 === oturum.kayitlar.length) {
+    finish('Tüm sorular tamamlandı.');
+  } else {
+    oturum.index++;
+    oturum.asama = 'yanit';
+    renderQuestion();
+    save();
+  }
+});
+byId('bitir').addEventListener('click', () => {
+  tick();
+  if (active()) finish('Prova erken bitirildi.');
+});
+byId('deger-bitir').addEventListener('click', () => {
+  tick();
+  if (!active() || !byId('puan-form').reportValidity()) return;
+  saveScores();
+  finish(oturum.index + 1 === oturum.kayitlar.length ? 'Tüm sorular tamamlandı.' : 'Prova erken bitirildi.');
+});
+
+async function openClaude(mode) {
+  if (!validateInput()) return;
+  const answers = writtenRecords();
+  if (mode === 'degerlendir' && !answers.length) {
+    status('Değerlendirme için önce en az bir yazılı prova yanıtını tamamlayın.');
+    return;
+  }
+  const prompt = istemOlustur(mode, inputData(), answers);
+  const field = byId('istem');
+  field.value = prompt;
+  byId('istem-alani').hidden = false;
+  try {
+    await navigator.clipboard.writeText(prompt);
+  } catch {
+    field.focus();
+    field.select();
+    status('Otomatik kopyalama başarısız oldu. Seçili istemi kopyalayıp Claude’u açın.');
+    return;
+  }
+  window.open('https://claude.ai/new', '_blank', 'noopener');
+  status('İstem panoya kopyalandı. Claude sekmesi açılmadıysa hazır istemin altındaki bağlantıyı kullanın.');
+}
+
+byId('canli').addEventListener('click', () => openClaude('canli'));
+byId('yorumlansin').addEventListener('click', () => openClaude('degerlendir'));
+
+byId('claude-form').addEventListener('input', save);
+byId('claude-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const answers = writtenRecords().map(record => record.yanit);
+  answers.push(...byId('canli-yanitlar').value.split(/\r?\n[ \t]*\r?\n/));
+  const result = claudeDogrula(byId('claude-json').value, answers);
+  if (result.hata) {
+    status(result.hata);
+    return;
+  }
+  claude = result;
+  renderReport(true);
+  status(`Claude değerlendirmesi eklendi. Alıntısı doğrulanamadığı için ${result.atilan} öğe atlandı.`);
+  save();
+});
+
+byId('indir').addEventListener('click', () => {
+  const records = oturum?.asama === 'bitti' ? oturum.kayitlar : [];
+  const url = URL.createObjectURL(new Blob([markdownRapor(records, claude, oturum?.neden)], { type: 'text/markdown;charset=utf-8' }));
+  const link = create('a', undefined, document.body);
+  link.href = url;
+  link.download = 'tez-savunma-raporu.md';
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+byId('yazdir').addEventListener('click', () => window.print());
+
+byId('sakla').addEventListener('change', event => {
+  if (event.target.checked) {
+    status('Bu tarayıcıda saklama etkin.');
+    save();
+  } else if (removeSaved()) {
+    status('Saklanan kopya silindi.');
+  }
+});
+
+byId('sil').addEventListener('click', () => {
+  const removed = removeSaved();
+  clearInterval(timer);
+  oturum = null;
+  claude = null;
+  form.reset();
+  byId('ozet').setCustomValidity('');
+  for (const id of ['yanit-form', 'puan-form', 'claude-form']) byId(id).reset();
+  byId('sakla').checked = false;
+  const promptField = byId('istem');
+  promptField.value = '';
+  byId('istem-alani').hidden = true;
+  byId('aktarim').open = false;
+  renderControls();
+  renderReport();
+  for (const id of ['soru', 'yanit-ozeti', 'ipucu']) byId(id).textContent = '';
+  byId('kural').replaceChildren();
+  if (removed) status('Prova verileri silindi.');
+});
+
+function restore() {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    for (const key of fields) byId(key).value = saved.input[key];
+    for (const key of optionalFields) byId(key).value = saved.optional?.[key] ?? '';
+    byId('sakla').checked = true;
+    oturum = saved.oturum;
+    claude = saved.claude;
+    renderControls();
+    renderReport();
+    if (!active()) return;
+    renderQuestion(false);
+    if (oturum.asama === 'puan') {
+      renderEvaluation(false);
+      for (const key of selfKeys) byId('puan-' + key).value = saved.draft?.puanlar?.[key] ?? '';
+    } else {
+      byId('yanit').value = saved.draft?.yanit ?? '';
+      byId('sesli').checked = Boolean(saved.draft?.sesli);
+    }
+    startTimer();
+  } catch {
+    oturum = null;
+    claude = null;
+    renderControls();
+    renderReport();
+    status('Saklanan prova verileri okunamadı.');
+  }
+}
+
+restore();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+    if (!byId('durum').textContent) status('Çevrimdışı önbellek hazırlanamadı.');
+  });
+}

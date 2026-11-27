@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Çalışmanıza uygun jüri sorularıyla tez savunma provası yapın.">
+  <title>Sözlü Tez Savunma Simülatörü</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>Sözlü Tez Savunma Simülatörü</h1>
+      <p>Çalışmanıza uygun jüri sorularını yanıtlayın ve hangi konuları tekrar çalışacağınızı belirleyin.</p>
+    </div>
+  </header>
+  <main class="container">
+    <noscript><p>Provayı kullanmak için JavaScript’i etkinleştirin.</p></noscript>
+    <section class="card" aria-labelledby="ayar-baslik">
+      <h2 id="ayar-baslik">Prova ayarları</h2>
+      <form id="ayarlar">
+        <div class="field">
+          <label for="ozet">Tez veya proje özeti (zorunlu)</label>
+          <textarea id="ozet" required maxlength="12000" rows="6" placeholder="Araştırma probleminizi, yönteminizi ve varsa bulgularınızı yazın."></textarea>
+        </div>
+        <div class="field">
+          <label for="taslak">Sunum taslağı veya bölüm başlıkları (isteğe bağlı)</label>
+          <textarea id="taslak" maxlength="6000" rows="3"></textarea>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="alan">Alan</label>
+            <select id="alan">
+              <option>Mühendislik</option><option>Sağlık</option><option>Sosyal bilimler</option>
+              <option>Fen</option><option>Eğitim</option><option>Diğer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tur">Savunma türü</label>
+            <select id="tur">
+              <option>Bitirme projesi</option><option>Yüksek lisans</option><option>Doktora</option><option>Ödev sunumu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sure">Süre</label>
+            <select id="sure">
+              <option value="10">10 dakika · 5 soru</option>
+              <option value="20">20 dakika · 8 soru</option>
+              <option value="30">30 dakika · 10 soru</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="baslat" type="submit">Çevrimdışı provayı başlat</button>
+          <button id="ornek" type="button" class="secondary">Örnek doldur</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="prova" class="card" aria-labelledby="soru" hidden>
+      <div class="session-meta">
+        <p id="sira"></p>
+        <div><strong id="sayac" role="timer"></strong><span id="tempo"></span></div>
+      </div>
+      <p id="kategori"></p>
+      <h2 id="soru" tabindex="-1"></h2>
+      <form id="yanit-form">
+        <div class="field">
+          <label for="yanit">Yanıtınız</label>
+          <textarea id="yanit" rows="6" maxlength="8000"></textarea>
+        </div>
+        <label class="check"><input id="sesli" type="checkbox"> Sesli yanıtladım</label>
+        <div class="actions">
+          <button type="submit">Yanıtı tamamla</button>
+          <button id="bitir" type="button" class="secondary">Provayı bitir</button>
+        </div>
+      </form>
+      <section id="degerlendirme" aria-labelledby="deger-baslik" hidden>
+        <h3 id="deger-baslik" tabindex="-1">Yanıtınızı değerlendirin</h3>
+        <p id="yanit-ozeti" class="preserve"></p>
+        <button id="ipucu-dugme" type="button" class="secondary" aria-expanded="false" aria-controls="ipucu">İpucunu göster</button>
+        <p id="ipucu" hidden></p>
+        <div id="kural"></div>
+        <form id="puan-form">
+          <fieldset>
+            <legend>Öz değerlendirme (1 düşük, 5 yüksek)</legend>
+            <div id="puanlar" class="grid"></div>
+          </fieldset>
+          <div class="actions">
+            <button id="ileri" type="submit">Sonraki soru</button>
+            <button id="deger-bitir" type="button" class="secondary">Puanları kaydet ve bitir</button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <section class="card" aria-labelledby="claude-baslik">
+      <h2 id="claude-baslik">Claude’da aç</h2>
+      <p>İstemi panodan Claude’a kendiniz yapıştırın. Yapıştırdığınız özet, taslak veya yanıtlar Claude’a gönderilir. Claude hesabı ve internet bağlantısı gerekir.</p>
+      <div class="actions">
+        <button type="button" id="canli" class="secondary">Canlı jüri</button>
+        <button type="button" id="yorumlansin" class="secondary">Yanıtlarımı değerlendir</button>
+      </div>
+      <div class="field" id="istem-alani" hidden>
+        <label for="istem">Hazır istem</label>
+        <textarea id="istem" rows="8" readonly></textarea>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude’u aç</a>
+      </div>
+      <details id="aktarim">
+        <summary>Claude’un yanıtını yapıştır</summary>
+        <form id="claude-form">
+          <div class="field">
+            <label for="canli-yanitlar">Claude’da verdiğiniz yazılı yanıtlar (canlı jüri yaptıysanız)</label>
+            <p id="canli-aciklama">Alıntı doğrulaması için yalnızca kendi yanıtlarınızı, her yanıt arasında boş bir satır bırakarak yapıştırın. Sayfadaki yazılı prova yanıtları otomatik kullanılır.</p>
+            <textarea id="canli-yanitlar" rows="4" maxlength="100000" aria-describedby="canli-aciklama"></textarea>
+          </div>
+          <div class="field">
+            <label for="claude-json">Claude değerlendirmesi (JSON)</label>
+            <textarea id="claude-json" rows="6" required aria-describedby="json-aciklama"></textarea>
+            <p id="json-aciklama">En fazla 100.000 karakter. Yanıtlarınızda birebir karşılığı bulunmayan alıntıların soru ayrıntıları atlanır.</p>
+          </div>
+          <button type="submit" class="secondary">Doğrula ve rapora ekle</button>
+        </form>
+      </details>
+    </section>
+    <p id="durum" class="status" role="status"></p>
+
+    <section id="rapor" class="card" aria-labelledby="rapor-baslik" hidden>
+      <h2 id="rapor-baslik" tabindex="-1">Prova raporu</h2>
+      <div id="rapor-icerik"></div>
+      <div class="actions print-hide">
+        <button id="indir" type="button">Markdown indir</button>
+        <button id="yazdir" type="button" class="secondary">Yazdır</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="gizlilik">
+      <h2 id="gizlilik">Gizlilik</h2>
+      <p>Prova verileri tarayıcınızda kalır. Aşağıdaki kutuyu işaretlerseniz bu tarayıcıda saklanır. Kutuyu kaldırmak saklanan kopyayı siler.</p>
+      <label class="check"><input id="sakla" type="checkbox"> Verilerimi bu tarayıcıda sakla</label>
+      <button id="sil" class="secondary" type="button">Verilerimi sil</button>
+    </section>
+  </main>
+  <footer class="container">
+    <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+    <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+  </footer>
+</body>
+</html>
