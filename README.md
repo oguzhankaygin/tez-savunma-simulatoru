@@ -4,6 +4,8 @@ Bitirme projesi, tez savunması ve sözlü sunumlara hazırlanan öğrenciler i�
 
 [Tarayıcıda kullan](https://oguzhankaygin.github.io/tez-savunma-simulatoru/)
 
+Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → Ana Ekrana Ekle) seçeneğiyle uygulama gibi açabilirsiniz; bir kez açıldıktan sonra internetsiz de çalışır.
+
 ## Kullanım
 
 1. **Çevrimdışı prova.** Özeti girin, alanı, savunma türünü ve süreyi seçin. 10 dakikada 5, 20 dakikada 8 veya 30 dakikada 10 soru ile prova yapın. Süre oturumun tamamı için işler. Yazılı veya sesli yanıtın ardından ipucuna bakabilir ve dört ölçüte göre kendi puanınızı verebilirsiniz. Son raporu Markdown olarak indirin veya yazdırın.
