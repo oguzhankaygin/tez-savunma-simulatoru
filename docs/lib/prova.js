@@ -24,7 +24,8 @@ export function kuralGeriBildirimi(yanit, soru) {
 }
 
 export function raporOlustur(kayitlar) {
-  const kategorilerVePuanlar = kategoriler.flatMap(kategori => {
+  const categoryOrder = new Set([...kategoriler, ...kayitlar.map(record => record.soru.kategori)]);
+  const kategorilerVePuanlar = [...categoryOrder].flatMap(kategori => {
     const records = kayitlar.filter(record => record.soru.kategori === kategori && record.puanlar);
     if (!records.length) return [];
     const ortalamalar = Object.fromEntries(Object.keys(records[0].puanlar).map(key =>
@@ -46,15 +47,16 @@ const markdownText = value => value.replace(/\r?\n/g, ' ').replace(/[\\`*_{}\[\]
 
 export function markdownRapor(kayitlar, claude, reason = '') {
   const { kategorilerVePuanlar, zayif, tekrar } = raporOlustur(kayitlar);
-  const lines = ['# Tez savunma provası', '', markdownText(reason), '', '## Öz değerlendirme', '',
+  const lines = [kayitlar.some(item => item.soru.id?.startsWith('odev-')) ? '# Ödev sözlü kontrol provası' : '# Tez savunma provası', '', markdownText(reason), '', '## Öz değerlendirme', '',
     ...kategorilerVePuanlar.map(item => `- ${item.kategori} — ${Object.entries(item.ortalamalar).map(([key, value]) => `${olcutler[key]} ${puanYaz(value)}/5`).join(', ')}`),
     '', '## Zayıf kategoriler', '', ...(zayif.length ? zayif.map(item => `- ${item.kategori} — ${puanYaz(item.ortalama)}/5`) : ['Belirlenmedi.']),
     '', '## Tekrar çalışılacak sorular', '', ...(tekrar.length ? tekrar.map(item => `- ${markdownText(item.soru.soru)}`) : ['Belirlenmedi.']),
     '', '## Oturum kaydı', ''];
   if (!kategorilerVePuanlar.length) lines.splice(5, 0, 'Puanlanmış soru yok.');
   for (const item of kayitlar) {
-    lines.push(`### ${markdownText(item.soru.soru)}`, '',
-      item.sesli ? 'Sesli yanıt' : item.yanit ? markdownText(item.yanit) : 'Yanıtlanmadı.', '');
+    lines.push(`### ${markdownText(item.soru.soru)}`, '');
+    if (item.soru.alinti) lines.push(`> ${markdownText(item.soru.alinti)}`, '');
+    lines.push(item.sesli ? 'Sesli yanıt' : item.yanit ? markdownText(item.yanit) : 'Yanıtlanmadı.', '');
     if (item.puanlar) lines.push(Object.entries(item.puanlar).map(([key, value]) => `${olcutler[key]} ${value}/5`).join(', '), '');
     if (item.geriBildirim?.length) lines.push(...item.geriBildirim.map(feedback => `- **Kural** — ${markdownText(feedback.metin)}`), '');
   }

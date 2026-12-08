@@ -1,16 +1,21 @@
+import { maxOdevBytes, odevBoyutu, odevCozumle, odevTuru } from './lib/odev.js';
 import { olcutler, raporOlustur, markdownRapor, puanYaz } from './lib/prova.js';
 import { istemOlustur, claudeDogrula } from './lib/claude.js';
 import { oturumBaslat, sureBilgisi, yanitKaydet } from './lib/oturum.js';
 
 const byId = id => document.getElementById(id);
 const storageKey = 'tez-savunma-simulatoru-veri-v1';
-const fields = ['ozet', 'taslak', 'alan', 'tur', 'sure'];
+const fields = ['ozet', 'taslak', 'alan', 'tur', 'sure', 'odev'];
 const selfKeys = ['aciklik', 'kanit', 'tutarlilik', 'ozguven'];
 const optionalFields = ['canli-yanitlar', 'claude-json'];
 const form = byId('ayarlar');
 let oturum = null;
 let claude = null;
+let reviewPrompt = false;
 let timer = null;
+let checklistTimer;
+let checked = new Set();
+const isHomework = () => byId('tur').value === odevTuru;
 
 function create(tag, text, parent) {
   const element = document.createElement(tag);
@@ -24,7 +29,7 @@ function status(message) {
 }
 
 function inputData() {
-  return Object.fromEntries(fields.map(key => [key, byId(key).value.trim()]));
+  return Object.fromEntries(fields.map(key => [key, key === 'odev' ? byId(key).value : byId(key).value.trim()]));
 }
 
 function writtenRecords() {
@@ -35,7 +40,7 @@ function save() {
   if (!byId('sakla').checked) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      input: inputData(), oturum, claude,
+      input: inputData(), oturum, claude, reviewPrompt, checked: [...checked],
       draft: {
         yanit: byId('yanit').value, sesli: byId('sesli').checked,
         puanlar: Object.fromEntries(selfKeys.map(key => [key, byId('puan-' + key).value]))
@@ -61,9 +66,81 @@ function active() {
   return Boolean(oturum && oturum.asama !== 'bitti');
 }
 
+function renderHomeworkFields() {
+  const homework = isHomework();
+  byId('odev-alani').hidden = !homework;
+  byId('odev').setCustomValidity('');
+  byId('ozet-alani').hidden = homework;
+  byId('ozet').required = !homework;
+  byId('ozet').setCustomValidity('');
+  byId('canli').textContent = homework ? 'Hocam gibi sor' : 'Canlı jüri';
+  byId('hazirlik').hidden = !homework;
+  renderChecklist();
+}
+
+function renderChecklist() {
+  clearTimeout(checklistTimer);
+  const root = byId('hazirlik-listesi');
+  const message = byId('hazirlik-durum');
+  root.replaceChildren();
+  message.textContent = '';
+  if (!isHomework()) return;
+  const text = byId('odev').value;
+  if (!text.trim()) {
+    message.textContent = 'Kontrol listesini oluşturmak için ödev metninizi yapıştırın.';
+    return;
+  }
+  const { kontrol, neden } = odevCozumle(text);
+  message.textContent = neden;
+  const groups = {
+    sayilar: ['Sayılar', 'Kaynağını veya hesabını not ettim'],
+    kaynaklar: ['Kaynak gösterimleri', 'Kaynağın ne söylediğini not ettim'],
+    terimler: ['Terimler', 'Kendi sözlerimle açıklayabiliyorum']
+  };
+  for (const [key, [title, action]] of Object.entries(groups)) {
+    const group = create('fieldset', undefined, root);
+    create('legend', title, group);
+    if (!kontrol[key].length) create('p', 'Bulunamadı.', group);
+    const items = create('div', undefined, group);
+    const values = kontrol[key];
+    let shown = 0;
+    const showMore = create('button', 'Daha fazla göster', group);
+    showMore.className = 'secondary';
+    const addItems = () => {
+      const next = values.slice(shown, shown + 30);
+      for (const value of next) {
+        const id = key + ':' + value;
+        const label = create('label', undefined, items);
+        label.className = 'check';
+        const box = create('input', undefined, label);
+        box.type = 'checkbox';
+        box.checked = checked.has(id);
+        create('span', `${value} — ${action}`, label);
+        box.addEventListener('change', () => {
+          if (box.checked) checked.add(id);
+          else checked.delete(id);
+          save();
+        });
+      }
+      shown += next.length;
+      showMore.hidden = shown >= values.length;
+      showMore.textContent = `Daha fazla göster (${values.length - shown} öğe)`;
+    };
+    showMore.addEventListener('click', () => {
+      const firstNew = shown;
+      addItems();
+      items.children[firstNew]?.firstElementChild.focus();
+    });
+    addItems();
+  }
+}
+
 function renderControls() {
   const locked = active();
   byId('prova').hidden = !locked;
+  const homeworkStatus = byId('odev-oturum-durum');
+  homeworkStatus.textContent = locked ? (oturum.odevDurumu ?? '') : '';
+  homeworkStatus.hidden = !homeworkStatus.textContent;
   for (const id of [...fields, 'ornek', 'baslat']) byId(id).disabled = locked;
   byId('baslat').textContent = oturum?.asama === 'bitti' ? 'Yeni çevrimdışı prova başlat' : 'Çevrimdışı provayı başlat';
 }
@@ -106,6 +183,8 @@ function renderQuestion(focus = true) {
   byId('sira').textContent = `Soru ${oturum.index + 1} / ${oturum.kayitlar.length}`;
   byId('kategori').textContent = `${record.soru.kategori} · Zorluk ${record.soru.zorluk}/3`;
   byId('soru').textContent = record.soru.soru;
+  byId('soru-alinti').textContent = record.soru.alinti ?? '';
+  byId('soru-alinti').hidden = !record.soru.alinti;
   byId('yanit').value = '';
   byId('yanit').setCustomValidity('');
   byId('sesli').checked = false;
@@ -161,6 +240,7 @@ function renderReport(focus = false) {
     for (const record of kayitlar) {
       const block = create('div', undefined, root);
       create('h4', record.soru.soru, block);
+      if (record.soru.alinti) create('blockquote', record.soru.alinti, block).className = 'preserve';
       create('p', record.sesli ? 'Sesli yanıt' : record.yanit?.trim() ? record.yanit : 'Yanıtlanmadı.', block).className = 'preserve';
       if (record.geriBildirim?.length) {
         badge('Kural', block);
@@ -209,11 +289,20 @@ function startTimer() {
 
 function validateInput() {
   const summary = byId('ozet');
-  summary.setCustomValidity(summary.value.trim() ? '' : 'Tez veya proje özetinizi yazın.');
+  byId('odev').setCustomValidity(isHomework() && odevBoyutu(byId('odev').value) > maxOdevBytes ? 'Ödev metnini 100 KB veya altına indirin.' : '');
+  summary.setCustomValidity(isHomework() || summary.value.trim() ? '' : 'Tez veya proje özetinizi yazın.');
   return form.reportValidity();
 }
 
 byId('ozet').addEventListener('input', () => byId('ozet').setCustomValidity(''));
+byId('tur').addEventListener('change', renderHomeworkFields);
+byId('odev').addEventListener('input', () => {
+  byId('odev').setCustomValidity('');
+  checked.clear();
+  byId('hazirlik-listesi').replaceChildren();
+  clearTimeout(checklistTimer);
+  checklistTimer = setTimeout(renderChecklist, 200);
+});
 form.addEventListener('input', save);
 form.addEventListener('submit', event => {
   event.preventDefault();
@@ -221,6 +310,7 @@ form.addEventListener('submit', event => {
   const now = Date.now();
   oturum = oturumBaslat(inputData(), now, now);
   claude = null;
+  reviewPrompt = false;
   for (const key of optionalFields) byId(key).value = '';
   byId('istem').value = '';
   byId('istem-alani').hidden = true;
@@ -239,6 +329,7 @@ byId('ornek').addEventListener('click', () => {
   byId('tur').value = 'Bitirme projesi';
   byId('sure').value = '10';
   byId('ozet').setCustomValidity('');
+  renderHomeworkFields();
   status('Kurgusal bitirme projesi örneği dolduruldu.');
   save();
 });
@@ -308,7 +399,20 @@ async function openClaude(mode) {
     status('Değerlendirme için önce en az bir yazılı prova yanıtını tamamlayın.');
     return;
   }
-  const prompt = istemOlustur(mode, inputData(), answers);
+  const input = inputData();
+  reviewPrompt = mode === 'degerlendir';
+  const homeworkText = reviewPrompt ? oturum?.odev : isHomework() ? input.odev : undefined;
+  if (homeworkText !== undefined) {
+    input.tur = odevTuru;
+    input.odev = homeworkText;
+    delete input.ozet;
+    delete input.taslak;
+  } else {
+    if (input.tur === odevTuru) delete input.tur;
+    delete input.odev;
+  }
+  const prompt = istemOlustur(mode, input, answers);
+  save();
   const field = byId('istem');
   field.value = prompt;
   byId('istem-alani').hidden = false;
@@ -332,14 +436,15 @@ byId('claude-form').addEventListener('submit', event => {
   event.preventDefault();
   const answers = writtenRecords().map(record => record.yanit);
   answers.push(...byId('canli-yanitlar').value.split(/\r?\n[ \t]*\r?\n/));
-  const result = claudeDogrula(byId('claude-json').value, answers);
+  const odev = reviewPrompt ? oturum?.odev : isHomework() ? byId('odev').value : '';
+  const result = claudeDogrula(byId('claude-json').value, answers, odev);
   if (result.hata) {
     status(result.hata);
     return;
   }
   claude = result;
   renderReport(true);
-  status(`Claude değerlendirmesi eklendi. Alıntısı doğrulanamadığı için ${result.atilan} öğe atlandı.`);
+  status(`Claude değerlendirmesi eklendi. ${result.atilan} geçersiz veya doğrulanamayan öğe atlandı.`);
   save();
 });
 
@@ -369,7 +474,10 @@ byId('sil').addEventListener('click', () => {
   clearInterval(timer);
   oturum = null;
   claude = null;
+  reviewPrompt = false;
   form.reset();
+  checked.clear();
+  renderHomeworkFields();
   byId('ozet').setCustomValidity('');
   for (const id of ['yanit-form', 'puan-form', 'claude-form']) byId(id).reset();
   byId('sakla').checked = false;
@@ -379,7 +487,7 @@ byId('sil').addEventListener('click', () => {
   byId('aktarim').open = false;
   renderControls();
   renderReport();
-  for (const id of ['soru', 'yanit-ozeti', 'ipucu']) byId(id).textContent = '';
+  for (const id of ['soru', 'soru-alinti', 'yanit-ozeti', 'ipucu']) byId(id).textContent = '';
   byId('kural').replaceChildren();
   if (removed) status('Prova verileri silindi.');
 });
@@ -389,11 +497,14 @@ function restore() {
     const raw = localStorage.getItem(storageKey);
     if (!raw) return;
     const saved = JSON.parse(raw);
-    for (const key of fields) byId(key).value = saved.input[key];
+    for (const key of fields) byId(key).value = saved.input[key] ?? byId(key).value;
+    checked = new Set(saved.checked ?? []);
+    renderHomeworkFields();
     for (const key of optionalFields) byId(key).value = saved.optional?.[key] ?? '';
     byId('sakla').checked = true;
     oturum = saved.oturum;
     claude = saved.claude;
+    reviewPrompt = Boolean(saved.reviewPrompt);
     renderControls();
     renderReport();
     if (!active()) return;

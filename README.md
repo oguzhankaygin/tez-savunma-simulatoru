@@ -10,7 +10,18 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 
 1. **Çevrimdışı prova.** Özeti girin, alanı, savunma türünü ve süreyi seçin. 10 dakikada 5, 20 dakikada 8 veya 30 dakikada 10 soru ile prova yapın. Süre oturumun tamamı için işler. Yazılı veya sesli yanıtın ardından ipucuna bakabilir ve dört ölçüte göre kendi puanınızı verebilirsiniz. Son raporu Markdown olarak indirin veya yazdırın.
 2. **Claude’da aç.** Canlı jüri istemi, Claude’da tek tek soru soran üç üyeli bir jüri canlandırır. Yanıtlarımı değerlendir istemi, çevrimdışı provada tamamlanan yazılı yanıtları içerir. Panoya alınan istemi açılan Claude sekmesine kendiniz yapıştırın. Tarayıcı kopyalamaya izin vermezse hazırlanmış istemi sayfadan seçip kopyalayabilirsiniz.
-3. **Claude’un yanıtını yapıştır.** Claude’un verdiği değerlendirme JSON’unu içe aktarın. Canlı jüri yaptıysanız kendi yazılı yanıtlarınızı da ayrı alana ekleyin. Alıntısı birebir doğrulanamayan soru ayrıntıları elenir ve raporda elenen öğe sayısı gösterilir.
+3. **Claude’un yanıtını yapıştır.** Claude’un verdiği değerlendirme JSON’unu içe aktarın. Canlı jüri yaptıysanız kendi yazılı yanıtlarınızı da ayrı alana ekleyin. Alıntısı doğrulanamayan soru ayrıntıları elenir ve raporda elenen öğe sayısı gösterilir.
+
+## Ödev sözlü kontrol provası
+
+1. **Savunma türü** olarak **Ödev sunumu** seçin. En fazla 100 KB ödev veya rapor metni yapıştırın ve süreyi seçin.
+2. **Hazırlık kontrol listesinde** sayıların kaynaklarını veya hesaplarını, atıfların ne söylediğini ve terimleri kendi sözlerinizle açıklayıp açıklayamadığınızı işaretleyin.
+3. **Çevrimdışı provayı başlat** ile 5, 8 veya 10 soru yanıtlayın. Sorular sayı, kaynak, kavram, iddia ve kod parçalarına dayanabilir. Metin boşsa, 80 sözcükten kısaysa veya yeterli çapa bulunamazsa prova genel ödev savunma sorularıyla tamamlanır. Yazılı veya sesli yanıt verip kendinizi puanlayın. Rapor soru, varsa alıntı ve yanıtı içerir.
+4. İsterseniz **Hocam gibi sor** istemini Claude’a yapıştırın. Claude tek tek soru sorar, yanıtınızı bekler ve isterseniz sonunda değerlendirme JSON’u verir. JSON’u **Claude’un yanıtını yapıştır** bölümünde doğrulatın.
+
+Ödev metni ve kontrol işaretleri yalnızca **Verilerimi bu tarayıcıda sakla** açıksa kalıcı olarak saklanır. **Verilerimi sil** metni ve işaretleri de temizler. Claude’a yapıştırdığınız istem ödev metnini içerir.
+
+Sorular metindeki belirli kalıplarla seçilir. Prova, hocanızın sorabileceği her soruyu kapsamaz. Bir bulgunun doğruluğunu veya bir kaynağın güvenilirliğini kontrol etmez.
 
 ## Gizlilik
 

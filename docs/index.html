@@ -25,7 +25,7 @@
     <section class="card" aria-labelledby="ayar-baslik">
       <h2 id="ayar-baslik">Prova ayarları</h2>
       <form id="ayarlar">
-        <div class="field">
+        <div class="field" id="ozet-alani">
           <label for="ozet">Tez veya proje özeti (zorunlu)</label>
           <textarea id="ozet" required maxlength="12000" rows="6" placeholder="Araştırma probleminizi, yönteminizi ve varsa bulgularınızı yazın."></textarea>
         </div>
@@ -56,6 +56,11 @@
             </select>
           </div>
         </div>
+        <div class="field" id="odev-alani" hidden>
+          <label for="odev">Ödev metnim (isteğe bağlı)</label>
+          <textarea id="odev" maxlength="100000" rows="8" aria-describedby="odev-aciklama"></textarea>
+          <p id="odev-aciklama">En fazla 100 KB. Alıntılı sorular için en az 80 sözcük girin.</p>
+        </div>
         <div class="actions">
           <button id="baslat" type="submit">Çevrimdışı provayı başlat</button>
           <button id="ornek" type="button" class="secondary">Örnek doldur</button>
@@ -63,13 +68,21 @@
       </form>
     </section>
 
+    <section id="hazirlik" class="card" aria-labelledby="hazirlik-baslik" hidden>
+      <h2 id="hazirlik-baslik">Hazırlık kontrol listesi</h2>
+      <p id="hazirlik-durum" role="status"></p>
+      <div id="hazirlik-listesi"></div>
+    </section>
+
     <section id="prova" class="card" aria-labelledby="soru" hidden>
       <div class="session-meta">
         <p id="sira"></p>
         <div><strong id="sayac" role="timer"></strong><span id="tempo"></span></div>
       </div>
+      <p id="odev-oturum-durum" role="status" hidden></p>
       <p id="kategori"></p>
       <h2 id="soru" tabindex="-1"></h2>
+      <blockquote id="soru-alinti" class="preserve" hidden></blockquote>
       <form id="yanit-form">
         <div class="field">
           <label for="yanit">Yanıtınız</label>
@@ -102,7 +115,7 @@
 
     <section class="card" aria-labelledby="claude-baslik">
       <h2 id="claude-baslik">Claude’da aç</h2>
-      <p>İstemi panodan Claude’a kendiniz yapıştırın. Yapıştırdığınız özet, taslak veya yanıtlar Claude’a gönderilir. Claude hesabı ve internet bağlantısı gerekir.</p>
+      <p>İstemi panodan Claude’a kendiniz yapıştırın. Yapıştırdığınız özet, taslak, ödev metni veya yanıtlar Claude’a gönderilir. Claude hesabı ve internet bağlantısı gerekir.</p>
       <div class="actions">
         <button type="button" id="canli" class="secondary">Canlı jüri</button>
         <button type="button" id="yorumlansin" class="secondary">Yanıtlarımı değerlendir</button>
@@ -123,7 +136,7 @@
           <div class="field">
             <label for="claude-json">Claude değerlendirmesi (JSON)</label>
             <textarea id="claude-json" rows="6" required aria-describedby="json-aciklama"></textarea>
-            <p id="json-aciklama">En fazla 100.000 karakter. Yanıtlarınızda birebir karşılığı bulunmayan alıntıların soru ayrıntıları atlanır.</p>
+            <p id="json-aciklama">En fazla 100.000 karakter. Alıntı doğrulaması için ödev metniniz, metin boşsa yazılı yanıtlarınız kullanılır.</p>
           </div>
           <button type="submit" class="secondary">Doğrula ve rapora ekle</button>
         </form>

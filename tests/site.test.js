@@ -20,7 +20,7 @@ test('önbellek listesindeki her dosya ve sayfanın yerel bağımlılıkları me
   let ready;
   callbacks.install({ waitUntil: promise => { ready = promise; } });
   await ready;
-  assert.equal(cacheName, 'tez-savunma-simulatoru-v2');
+  assert.equal(cacheName, 'tez-savunma-simulatoru-v3');
   for (const path of sites) assert.ok(existsSync(new URL(path, root)), path);
   for (const path of sites.filter(path => /(?:\.js|\.html)$/.test(path))) {
     const file = new URL(path, root);
@@ -50,7 +50,7 @@ test('service worker ağ önceliği, offline ignoreSearch ve eski önbellek temi
     },
     caches: {
       open: async () => cache,
-      keys: async () => ['tez-savunma-simulatoru-v0', 'tez-savunma-simulatoru-v2', 'baska'],
+      keys: async () => ['tez-savunma-simulatoru-v0', 'tez-savunma-simulatoru-v3', 'baska'],
       delete: async name => { calls.push(['delete', name]); }
     },
     fetch: async request => {
