@@ -7,6 +7,19 @@ const marker = /^(slayt[ \t]+\d+(?![\p{L}\d'’])|#{1,6}(?!#)|\[slayt\]|---(?:[ 
 // Gerçek bir sunumda yüzlerce bölüm olmaz; sınırsız bölüm kötü girdide çıktıyı ve süreyi şişirir.
 const enFazlaBolum = 120;
 
+// "Giriş", "Yöntem" gibi işaretsiz kısa başlık satırları: ardından bir paragraf gelmeli.
+function duzBasliklar(lines) {
+  const basliklar = new Set();
+  lines.forEach((line, i) => {
+    if (!line || line.length > 40 || !/^\p{Lu}/u.test(line) || /[.!?…,;:]$/u.test(line) ||
+        kelimeler(line).length > 4) return;
+    const sonraki = lines.slice(i + 1).find(Boolean);
+    if (sonraki && kelimeler(sonraki).length >= 8) basliklar.add(i);
+  });
+  // Tek bir kısa satır başlık sayılmaz; en az iki başlık bir düzen gösterir.
+  return basliklar.size >= 2 ? basliklar : new Set();
+}
+
 function bolumle(text) {
   const groups = [];
   let group = { baslik: '', lines: [] };
@@ -18,8 +31,9 @@ function bolumle(text) {
   };
   const lines = text.split(/\r\n?|\n/u).map(line => line.trim());
   const marked = lines.some(line => marker.test(line));
-  for (const line of lines) {
-    const match = line.match(marker);
+  const duz = marked ? new Set() : duzBasliklar(lines);
+  for (const [i, line] of lines.entries()) {
+    const match = line.match(marker) ?? (duz.has(i) ? [line, '', line] : null);
     const dolu = groups.length >= enFazlaBolum - 1;
     if (match && dolu) {
       if (/\p{L}|\p{N}/u.test(match[2])) group.lines.push(match[2].trim());
@@ -27,7 +41,7 @@ function bolumle(text) {
       flush();
       group.baslik = match[2].trim().replace(/^[:–—-]\s*/u, '').slice(0, 120)
         || (/^slayt/iu.test(match[1]) ? match[1] : `Slayt ${groups.length + 1}`);
-    } else if (!marked && !line && !dolu) {
+    } else if (!marked && !line && !dolu && !(group.baslik && !group.lines.length)) {
       flush();
     } else if (/\p{L}|\p{N}/u.test(line) && !/^\d+[.)]$/u.test(line)) {
       group.lines.push(line);

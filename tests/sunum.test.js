@@ -229,3 +229,12 @@ test('bölüm sayısı sınırlı; fazlası son bölümde toplanır', () => {
   assert.equal(bolumler.length, 120);
   assert.match(bolumler.at(-1).metin, /Metin 499\./u);
 });
+
+test('işaretsiz kısa başlık satırları bölüm olur; tek kısa satır başlık sayılmaz', () => {
+  const paragraf = 'Bu bölümde çalışmanın arka planını ve kullandığımız veri setini ayrıntılı olarak anlatacağım.';
+  const metin = `Giriş\n${paragraf}\n\nYöntem\n\n${paragraf}\nSonuç\n${paragraf}`;
+  assert.deepEqual(sunumCozumle(metin).bolumler.map(b => [b.baslik, b.kelime]),
+    [['Giriş', 12], ['Yöntem', 12], ['Sonuç', 12]]);
+  assert.deepEqual(sunumCozumle(`Teşekkürler\n${paragraf}`).bolumler.map(b => b.baslik), ['Bölüm 1']);
+  assert.deepEqual(sunumCozumle(`Kısa satır.\n${paragraf}\nBaşka satır.\n${paragraf}`).bolumler.length, 1);
+});
