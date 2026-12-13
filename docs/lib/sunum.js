@@ -4,6 +4,9 @@ const lower = text => text.toLocaleLowerCase('tr');
 const kelimeler = text => text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [];
 const marker = /^(slayt[ \t]+\d+(?![\p{L}\d'’])|#{1,6}(?!#)|\[slayt\]|---(?:[ \t]+|$))(.*)$/iu;
 
+// Gerçek bir sunumda yüzlerce bölüm olmaz; sınırsız bölüm kötü girdide çıktıyı ve süreyi şişirir.
+const enFazlaBolum = 120;
+
 function bolumle(text) {
   const groups = [];
   let group = { baslik: '', lines: [] };
@@ -17,11 +20,14 @@ function bolumle(text) {
   const marked = lines.some(line => marker.test(line));
   for (const line of lines) {
     const match = line.match(marker);
-    if (match) {
+    const dolu = groups.length >= enFazlaBolum - 1;
+    if (match && dolu) {
+      if (/\p{L}|\p{N}/u.test(match[2])) group.lines.push(match[2].trim());
+    } else if (match) {
       flush();
       group.baslik = match[2].trim().replace(/^[:–—-]\s*/u, '').slice(0, 120)
         || (/^slayt/iu.test(match[1]) ? match[1] : `Slayt ${groups.length + 1}`);
-    } else if (!marked && !line) {
+    } else if (!marked && !line && !dolu) {
       flush();
     } else if (/\p{L}|\p{N}/u.test(line) && !/^\d+[.)]$/u.test(line)) {
       group.lines.push(line);

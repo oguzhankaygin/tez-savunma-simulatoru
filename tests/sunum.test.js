@@ -223,3 +223,9 @@ Sonuç olarak, gölgelik ve ağaçlandırma otopark çevresinde en etkili çöz�
   assert.deepEqual(evidence('resmi'), ['yapılmıştır', 'edilmiştir']);
   assert.match(yapi.find(y => y.id === 'anaMesaj').kanit, /^Bugün size/u);
 });
+
+test('bölüm sayısı sınırlı; fazlası son bölümde toplanır', () => {
+  const { bolumler } = sunumCozumle(Array.from({ length: 500 }, (_, i) => `Slayt ${i + 1}\nMetin ${i}.`).join('\n'), { hedefDakika: 5 });
+  assert.equal(bolumler.length, 120);
+  assert.match(bolumler.at(-1).metin, /Metin 499\./u);
+});
