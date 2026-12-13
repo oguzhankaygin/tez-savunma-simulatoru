@@ -12,6 +12,16 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 2. **Claude’da aç.** Canlı jüri istemi, Claude’da tek tek soru soran üç üyeli bir jüri canlandırır. Yanıtlarımı değerlendir istemi, çevrimdışı provada tamamlanan yazılı yanıtları içerir. Panoya alınan istemi açılan Claude sekmesine kendiniz yapıştırın. Tarayıcı kopyalamaya izin vermezse hazırlanmış istemi sayfadan seçip kopyalayabilirsiniz.
 3. **Claude’un yanıtını yapıştır.** Claude’un verdiği değerlendirme JSON’unu içe aktarın. Canlı jüri yaptıysanız kendi yazılı yanıtlarınızı da ayrı alana ekleyin. Alıntısı doğrulanamayan soru ayrıntıları elenir ve raporda elenen öğe sayısı gösterilir.
 
+## Sunum metni provası
+
+1. **Konuşma metni** alanına metninizi yapıştırın, hedef dakikayı ve türü seçin. Ders, tez veya bitirme sunumu ile burs ya da staj mülakatı için kısa tanıtım metinlerini çözümleyebilirsiniz.
+2. Metni boş satırlarla ya da `Slayt 3`, `--- Başlık`, `# Başlık` ve `[slayt]` gibi satır başı işaretleriyle bölümleyin. Slayt metnini kullanıyorsanız ayrı alana, konuşmanızın bölüm sırasına göre yapıştırın.
+3. **Sunumu çözümle** ile bölüm sürelerini, yapı kontrol listesini, kısa anlaşılırlık notlarını ve 1–4 arası rubrik puanlarını görün. Tahmin dakikada 130 kelimeye dayanır. Hedefin %10 altı ile %10 üstü arasındaki süre uygun sayılır.
+4. **Sesli prova** için **Başlat** düğmesine basın. Geçişlerde **Sonraki bölüm**, sunum bittiğinde **Bitir** düğmesini kullanın. Rapor gerçek süreleri tahminle karşılaştırır. Kronometre sayfadan ayrıldığınızda zaman saymaya devam eder ve saklama açıksa yeniden yüklemede kaldığı yerden sürer.
+5. Raporu **Markdown indir** ile kaydedin veya **Yazdır** ile yazdırın. İsteğe bağlı olarak **Claude’da aç** ile istemi hazırlayın ve kendi Claude hesabınıza yapıştırın. Yanıtı sunum kartına geri yapıştırıp bölüm önerilerini, dinleyici sorularını ve alternatif açılışı görün.
+
+Süre tahmini duraklamaları, soruları ve slayt geçişlerini hesaba katmaz. Yapı ve anlaşılırlık kuralları belirli Türkçe ifadelere dayanır. Slaytı okuma riski, slayttaki farklı kelimelerin en az %60’ının karşılık gelen konuşma bölümünde geçmesiyle işaretlenir. Slayt metni yoksa slayt sadeliği puanında bu durum belirtilir. Sesli prova yalnızca süreyi ölçer. Sunum verileri **Verilerimi bu tarayıcıda sakla** açıkken saklanır ve **Verilerimi sil** ile temizlenir.
+
 ## Ödev sözlü kontrol provası
 
 1. **Savunma türü** olarak **Ödev sunumu** seçin. En fazla 100 KB ödev veya rapor metni yapıştırın ve süreyi seçin.

@@ -5,12 +5,15 @@ const schema = '{"genel":"metin","olcutler":{"aciklik":1,"kanit":1,"tutarlilik":
 const limits = { soru: 1000, alinti: 1500, guclu: 1500, gelistir: 1500, takip_sorusu: 1000 };
 const criteria = ['aciklik', 'kanit', 'tutarlilik', 'literatur'];
 
+export const veriKodla = data => JSON.stringify(data, null, 2)
+  .replace(/[<>]/g, char => char === '<' ? '\\u003c' : '\\u003e');
+
 export function istemOlustur(mode, input, answers = []) {
   const count = soruSayisi[input.sure] ?? 5;
   const homework = input.tur === odevTuru;
   const live = mode === 'canli' || mode === 'hocam';
   const data = live ? input : { ...input, yanitlar: answers.map(({ soru, yanit }) => ({ soru: soru.soru, alinti: soru.alinti, yanit })) };
-  const encoded = JSON.stringify(data, null, 2).replace(/[<>]/g, char => char === '<' ? '\\u003c' : '\\u003e');
+  const encoded = veriKodla(data);
   const task = live && homework
     ? `Bir öğretim üyesi olarak sözlü ödev kontrolü yap. Ödev metninden kısa bir ifadeye dayanarak her turda TEK soru sor ve yanıtımı bekle. Sayının kaynağını veya hesabını, kaynak tercihimi, bir terimi kendi sözlerimle açıklamamı, karşı örneği veya varsa kodun bir girdide ne yaptığını sorarak metni anlayıp anlamadığımı yokla. Metin boşsa genel ödev savunma soruları sor. Takip soruları dahil toplam ${count} soru sor. Son yanıtımdan sonra yalnızca istersem JSON değerlendirmesi ver.`
     : live
@@ -28,10 +31,10 @@ Değerlendirme yanıtını yalnızca aşağıdaki JSON şemasında ver. Kod blo�
 ${homework ? schema.replace('öğrenci yanıtından birebir alıntı', 'ödev metninden veya metin boşsa öğrenci yanıtından birebir alıntı') : schema}`;
 }
 
-const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const clean = (value, length) => typeof value === 'string' ? value.trim().slice(0, length).trimEnd() : '';
+export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+export const clean = (value, length) => typeof value === 'string' ? value.trim().slice(0, length).trimEnd() : '';
 
-function* jsonCandidates(text) {
+export function* jsonCandidates(text, [firstKey, secondKey] = ['genel', 'olcutler']) {
   // For each suffix, record where an open string or object would end.
   const stringEnds = new Int32Array(text.length + 2).fill(-1);
   const objectEnds = new Int32Array(text.length + 2).fill(-1);
@@ -47,9 +50,9 @@ function* jsonCandidates(text) {
       if (text[end] === closer) objectEnds[i] = objectEnds[end + 1];
     } else objectEnds[i] = objectEnds[i + 1];
   }
-  function hasEvaluationKeys(start, end) {
-    let general = false;
-    let scores = false;
+  function hasRequiredKeys(start, end) {
+    let foundFirst = false;
+    let foundSecond = secondKey === undefined;
     for (let i = start + 1; i < end; i++) {
       const char = text[i];
       if (char === '{' || char === '[') {
@@ -57,14 +60,14 @@ function* jsonCandidates(text) {
       } else if (char === '"') {
         const close = stringEnds[i + 1];
         const name = close - i <= 55 ? text.slice(i + 1, close) : '';
-        if (name === 'genel') general = true;
-        if (name === 'olcutler') scores = true;
+        if (name === firstKey) foundFirst = true;
+        if (name === secondKey) foundSecond = true;
         if (name.includes('\\')) {
           const decoded = name.replace(/\\u([\da-f]{4})/giu, (_, digits) => String.fromCharCode(parseInt(digits, 16)));
-          if (decoded === 'genel') general = true;
-          if (decoded === 'olcutler') scores = true;
+          if (decoded === firstKey) foundFirst = true;
+          if (decoded === secondKey) foundSecond = true;
         }
-        if (general && scores) return true;
+        if (foundFirst && foundSecond) return true;
         i = close;
       }
     }
@@ -75,19 +78,19 @@ function* jsonCandidates(text) {
     attempts++;
     const end = objectEnds[start + 1];
     if (text[end] === '}') {
-      yield hasEvaluationKeys(start, end) ? text.slice(start, end + 1) : null;
+      yield hasRequiredKeys(start, end) ? text.slice(start, end + 1) : null;
     }
   }
 }
 
-const fold = value => value
+export const fold = value => value
   .replace(/\s+/gu, ' ')
   .replace(/[‘’]/gu, "'")
   .replace(/[“”]/gu, '"')
   .replace(/[‐‑‒–—−]/gu, '-')
   .trim();
 
-function verified(quote, sources) {
+export function verified(quote, sources) {
   const parts = fold(quote).split(/\.{3}|…/u).map(part => part.trim()).filter(Boolean);
   if (parts.join('').length < 12) return false;
   return sources.some(source => {

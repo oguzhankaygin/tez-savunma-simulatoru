@@ -17,7 +17,7 @@
   <header class="hero">
     <div class="container">
       <h1>Sözlü Tez Savunma Simülatörü</h1>
-      <p>Çalışmanıza uygun jüri sorularını yanıtlayın ve hangi konuları tekrar çalışacağınızı belirleyin.</p>
+      <p>Sunum metninizi prova edin ve çalışmanıza uygun jüri sorularını yanıtlayın.</p>
     </div>
   </header>
   <main class="container">
@@ -66,6 +66,85 @@
           <button id="ornek" type="button" class="secondary">Örnek doldur</button>
         </div>
       </form>
+    </section>
+
+    <section id="sunum" class="card" aria-labelledby="sunum-baslik">
+      <h2 id="sunum-baslik">Sunum metni provası</h2>
+      <form id="sunum-form" class="print-hide">
+        <div class="field">
+          <label for="sunum-metin">Konuşma metni</label>
+          <textarea id="sunum-metin" rows="7" maxlength="100000" required aria-describedby="sunum-bolum-ipucu"></textarea>
+          <p id="sunum-bolum-ipucu">Bölümleri boş satırla ayırın veya başlıkları “Slayt 1”, “#”, “---” ya da “[slayt]” ile işaretleyin.</p>
+        </div>
+        <div class="field">
+          <label for="sunum-slayt">Slayt metni (isteğe bağlı)</label>
+          <textarea id="sunum-slayt" rows="3" maxlength="100000" aria-describedby="sunum-slayt-ipucu"></textarea>
+          <p id="sunum-slayt-ipucu">Slaytları konuşmanın bölüm sırasına göre ayırın.</p>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="sunum-hedef">Hedef (dakika)</label>
+            <input id="sunum-hedef" type="number" min="0.1" step="any" value="5" required>
+          </div>
+          <div class="field">
+            <label for="sunum-tur">Sunum türü</label>
+            <select id="sunum-tur">
+              <option value="ders">Ders sunumu</option>
+              <option value="tez">Tez veya bitirme sunumu</option>
+              <option value="mulakat-tanitim">Burs veya staj tanıtımı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sunum-dinleyici">Dinleyici (isteğe bağlı)</label>
+            <input id="sunum-dinleyici" type="text" maxlength="200">
+          </div>
+        </div>
+        <div class="actions"><button type="submit">Sunumu çözümle</button></div>
+      </form>
+      <p id="sunum-durum" class="status print-hide" role="status"></p>
+
+      <div id="sunum-rapor" hidden>
+        <h3 id="sunum-rapor-baslik" tabindex="-1">Sunum raporu</h3>
+        <div id="sunum-sonuc"></div>
+        <div class="print-hide">
+          <h3>Sesli prova</h3>
+          <p>Her bölüm geçişinde süreyi kaydedin. Mikrofon kullanılmaz.</p>
+          <p id="sunum-sayac" role="timer" hidden></p>
+          <div class="actions">
+            <button id="sunum-baslat" type="button">Başlat</button>
+            <button id="sunum-sonraki" type="button" class="secondary" disabled>Sonraki bölüm</button>
+            <button id="sunum-bitir" type="button" class="secondary" disabled>Bitir</button>
+          </div>
+        </div>
+        <div id="sunum-gercek"></div>
+        <p id="sunum-kural-aciklama" class="print-hide">Rubrik yalnızca metindeki işaretlere ve süre tahminine dayanır.</p>
+        <div class="actions print-hide">
+          <button id="sunum-indir" type="button" class="secondary">Markdown indir</button>
+          <button id="sunum-yazdir" type="button" class="secondary">Yazdır</button>
+        </div>
+        <div class="print-hide">
+          <h3>Claude ile geri bildirim</h3>
+          <p>Hazır istemi kendi Claude hesabınıza yapıştırın. İstem konuşma metninizi içerir.</p>
+          <button id="sunum-claude-ac" type="button" class="secondary">Claude’da aç</button>
+          <div id="sunum-istem-alani" class="field" hidden>
+            <label for="sunum-istem">Hazır sunum istemi</label>
+            <textarea id="sunum-istem" rows="6" readonly></textarea>
+            <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude’u aç</a>
+          </div>
+          <details id="sunum-aktarim">
+            <summary>Claude’un yanıtını yapıştır</summary>
+            <form id="sunum-claude-form">
+              <div class="field">
+                <label for="sunum-claude">Claude yanıtı (JSON)</label>
+                <textarea id="sunum-claude" rows="5" maxlength="100000" required></textarea>
+              </div>
+              <div class="actions"><button type="submit" class="secondary">Yanıtı göster</button></div>
+            </form>
+          </details>
+          <p id="sunum-claude-durum" class="status" role="status"></p>
+        </div>
+        <div id="sunum-claude-sonuc"></div>
+      </div>
     </section>
 
     <section id="hazirlik" class="card" aria-labelledby="hazirlik-baslik" hidden>

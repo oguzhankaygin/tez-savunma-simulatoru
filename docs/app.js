@@ -2,12 +2,14 @@ import { maxOdevBytes, odevBoyutu, odevCozumle, odevTuru } from './lib/odev.js';
 import { olcutler, raporOlustur, markdownRapor, puanYaz } from './lib/prova.js';
 import { istemOlustur, claudeDogrula } from './lib/claude.js';
 import { oturumBaslat, sureBilgisi, yanitKaydet } from './lib/oturum.js';
+import { sunumArayuzu } from './sunum-arayuz.js';
 
 const byId = id => document.getElementById(id);
 const storageKey = 'tez-savunma-simulatoru-veri-v1';
 const fields = ['ozet', 'taslak', 'alan', 'tur', 'sure', 'odev'];
 const selfKeys = ['aciklik', 'kanit', 'tutarlilik', 'ozguven'];
 const optionalFields = ['canli-yanitlar', 'claude-json'];
+const sunum = sunumArayuzu(save);
 const form = byId('ayarlar');
 let oturum = null;
 let claude = null;
@@ -40,7 +42,7 @@ function save() {
   if (!byId('sakla').checked) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      input: inputData(), oturum, claude, reviewPrompt, checked: [...checked],
+      input: inputData(), sunum: sunum.snapshot(), oturum, claude, reviewPrompt, checked: [...checked],
       draft: {
         yanit: byId('yanit').value, sesli: byId('sesli').checked,
         puanlar: Object.fromEntries(selfKeys.map(key => [key, byId('puan-' + key).value]))
@@ -471,6 +473,7 @@ byId('sakla').addEventListener('change', event => {
 
 byId('sil').addEventListener('click', () => {
   const removed = removeSaved();
+  sunum.reset();
   clearInterval(timer);
   oturum = null;
   claude = null;
@@ -502,6 +505,7 @@ function restore() {
     renderHomeworkFields();
     for (const key of optionalFields) byId(key).value = saved.optional?.[key] ?? '';
     byId('sakla').checked = true;
+    sunum.restore(saved.sunum);
     oturum = saved.oturum;
     claude = saved.claude;
     reviewPrompt = Boolean(saved.reviewPrompt);
