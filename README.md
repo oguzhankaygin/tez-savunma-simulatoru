@@ -8,7 +8,7 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 
 ## Kullanım
 
-1. **Çevrimdışı prova.** Özeti girin, alanı, savunma türünü ve süreyi seçin. 10 dakikada 5, 20 dakikada 8 veya 30 dakikada 10 soru ile prova yapın. Süre oturumun tamamı için işler. Yazılı veya sesli yanıtın ardından ipucuna bakabilir ve dört ölçüte göre kendi puanınızı verebilirsiniz. Son raporu Markdown olarak indirin veya yazdırın.
+1. **Çevrimdışı prova.** Özeti girin, alanı, savunma türünü ve süreyi seçin. 10 dakikada 5, 20 dakikada 8 veya 30 dakikada 10 soru ile prova yapın. Süre oturumun tamamı için işler. Yazılı veya sesli yanıtın ardından ipucuna bakabilir ve dört ölçüte göre kendi puanınızı verebilirsiniz. Son raporu Markdown olarak indirin veya yazdırın. **Soruyu sesli oku** jüri sorusunu cihazın Türkçe sesiyle okur; **Soruları otomatik oku** ile her yeni soru kendiliğinden okunur. **Yanıtımı kaydet** sözlü yanıtınızı (en çok 5 dakika) kaydeder; kaydı öz değerlendirme sırasında dinleyebilirsiniz. Kayıt yalnızca açık sayfanın belleğinde tutulur, hiçbir yere gönderilmez, saklanmaz ve sonraki soruya geçince silinir. Okuma ve kayıt internet veya hesap gerektirmez; ses kalitesi cihazdaki seslere bağlıdır.
 2. **Claude’da aç.** Canlı jüri istemi, Claude’da tek tek soru soran üç üyeli bir jüri canlandırır. Yanıtlarımı değerlendir istemi, çevrimdışı provada tamamlanan yazılı yanıtları içerir. Panoya alınan istemi açılan Claude sekmesine kendiniz yapıştırın. Tarayıcı kopyalamaya izin vermezse hazırlanmış istemi sayfadan seçip kopyalayabilirsiniz.
 3. **Claude’un yanıtını yapıştır.** Claude’un verdiği değerlendirme JSON’unu içe aktarın. Canlı jüri yaptıysanız kendi yazılı yanıtlarınızı da ayrı alana ekleyin. Alıntısı doğrulanamayan soru ayrıntıları elenir ve raporda elenen öğe sayısı gösterilir.
 
@@ -35,7 +35,7 @@ Sorular metindeki belirli kalıplarla seçilir. Prova, hocanızın sorabileceği
 
 ## Gizlilik
 
-Sunucu, API anahtarı ve harici kütüphane gerekmez. Prova verileri tarayıcıda işlenir. Saklama kutusu açıkken bu tarayıcının localStorage alanına yazılır. Kutuyu kaldırmak kalıcı kopyayı siler. **Verilerimi sil** düğmesi açık sayfadaki prova verilerini ve saklanan kopyayı siler. Daha önce panoya kopyaladığınız veya Claude’a yapıştırdığınız metinleri ilgili yerde ayrıca temizleyebilirsiniz. Claude’a yapıştırdığınız içerik Claude’a gönderilir.
+Sunucu, API anahtarı ve harici kütüphane gerekmez. Mikrofon yalnızca **Yanıtımı kaydet** düğmesine bastığınızda, tarayıcının izniyle açılır ve kayıt bitince kapanır. Prova verileri tarayıcıda işlenir. Saklama kutusu açıkken bu tarayıcının localStorage alanına yazılır. Kutuyu kaldırmak kalıcı kopyayı siler. **Verilerimi sil** düğmesi açık sayfadaki prova verilerini ve saklanan kopyayı siler. Daha önce panoya kopyaladığınız veya Claude’a yapıştırdığınız metinleri ilgili yerde ayrıca temizleyebilirsiniz. Claude’a yapıştırdığınız içerik Claude’a gönderilir.
 
 ## Yerel çalıştırma
 

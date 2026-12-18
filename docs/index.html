@@ -162,6 +162,18 @@
       <p id="kategori"></p>
       <h2 id="soru" tabindex="-1"></h2>
       <blockquote id="soru-alinti" class="preserve" hidden></blockquote>
+      <div id="ses-araclari" class="actions" hidden>
+        <button id="soru-oku" type="button" class="secondary">Soruyu sesli oku</button>
+        <label id="otomatik-oku-alani" class="check"><input id="otomatik-oku" type="checkbox"> Soruları otomatik oku</label>
+        <button id="kayit-dugme" type="button" class="secondary" aria-pressed="false">Yanıtımı kaydet</button>
+        <span id="kayit-sure"></span>
+      </div>
+      <p id="ses-durum" role="status"></p>
+      <div id="kayit-alani" hidden>
+        <p id="kayit-bilgi"></p>
+        <audio id="kayit-oynatici" controls preload="metadata"></audio>
+        <p class="ses-not">Kayıt yalnızca bu sayfada tutulur, hiçbir yere gönderilmez ve sonraki soruya geçince silinir.</p>
+      </div>
       <form id="yanit-form">
         <div class="field">
           <label for="yanit">Yanıtınız</label>

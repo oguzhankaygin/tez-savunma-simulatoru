@@ -1,8 +1,8 @@
 const CACHE_PREFIX = 'tez-savunma-simulatoru-';
-const CACHE_NAME = CACHE_PREFIX + 'v6';
+const CACHE_NAME = CACHE_PREFIX + 'v7';
 const SITE_FILES = [
-  './', './index.html', './style.css', './app.js', './sunum-arayuz.js', './sw.js', './.nojekyll',
-  './lib/sorular.js', './lib/prova.js', './lib/claude.js', './lib/oturum.js', './lib/odev.js', './lib/sunum.js',
+  './', './index.html', './style.css', './app.js', './sunum-arayuz.js', './ses-arayuz.js', './sw.js', './.nojekyll',
+  './lib/sorular.js', './lib/prova.js', './lib/claude.js', './lib/oturum.js', './lib/odev.js', './lib/sunum.js', './lib/ses.js',
   './manifest.webmanifest', './ikon.svg', './ikon-192.png', './ikon-512.png'
 ];
 

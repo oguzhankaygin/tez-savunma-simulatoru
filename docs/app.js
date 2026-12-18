@@ -3,6 +3,7 @@ import { olcutler, raporOlustur, markdownRapor, puanYaz } from './lib/prova.js';
 import { istemOlustur, claudeDogrula } from './lib/claude.js';
 import { oturumBaslat, sureBilgisi, yanitKaydet } from './lib/oturum.js';
 import { sunumArayuzu } from './sunum-arayuz.js';
+import { sesArayuzu } from './ses-arayuz.js';
 
 const byId = id => document.getElementById(id);
 const storageKey = 'tez-savunma-simulatoru-veri-v1';
@@ -10,6 +11,12 @@ const fields = ['ozet', 'taslak', 'alan', 'tur', 'sure', 'odev'];
 const selfKeys = ['aciklik', 'kanit', 'tutarlilik', 'ozguven'];
 const optionalFields = ['canli-yanitlar', 'claude-json'];
 const sunum = sunumArayuzu(save);
+const ses = sesArayuzu({ kayitAlindi: () => { byId('sesli').checked = true; clearAnswerValidity(); save(); } });
+function kaydiBitir() {
+  if (!ses.kayitDevam()) return ses.bekleyeniIptal();
+  byId('sesli').checked = true;
+  ses.durdur();
+}
 const form = byId('ayarlar');
 let oturum = null;
 let claude = null;
@@ -187,6 +194,7 @@ function renderQuestion(focus = true) {
   byId('soru').textContent = record.soru.soru;
   byId('soru-alinti').textContent = record.soru.alinti ?? '';
   byId('soru-alinti').hidden = !record.soru.alinti;
+  ses.soruyaGec(record.soru.soru, { otomatik: focus });
   byId('yanit').value = '';
   byId('yanit').setCustomValidity('');
   byId('sesli').checked = false;
@@ -271,6 +279,7 @@ function renderReport(focus = false) {
 }
 
 function finish(reason) {
+  kaydiBitir();
   if (oturum.asama === 'yanit' && (byId('yanit').value.trim() || byId('sesli').checked)) {
     yanitKaydet(oturum, byId('yanit').value, byId('sesli').checked);
   }
@@ -342,6 +351,7 @@ byId('sesli').addEventListener('change', clearAnswerValidity);
 byId('yanit-form').addEventListener('input', save);
 byId('yanit-form').addEventListener('submit', event => {
   event.preventDefault();
+  kaydiBitir();
   tick();
   if (!active()) return;
   const input = byId('yanit');
@@ -474,6 +484,7 @@ byId('sakla').addEventListener('change', event => {
 byId('sil').addEventListener('click', () => {
   const removed = removeSaved();
   sunum.reset();
+  ses.sifirla();
   clearInterval(timer);
   oturum = null;
   claude = null;

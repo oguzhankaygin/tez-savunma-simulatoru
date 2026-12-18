@@ -115,3 +115,10 @@ textarea, select { font-size: max(1rem, 16px); min-width: 0; }
   body.sunum-yazdir #rapor { display: none !important; }
   #sunum tr { break-inside: avoid; }
 }
+
+#ses-araclari { margin-block: .75rem; }
+#kayit-sure { font-variant-numeric: tabular-nums; color: var(--muted); }
+#ses-durum:empty { display: none; }
+#kayit-alani audio { width: 100%; max-width: 32rem; }
+.ses-not { color: var(--muted); font-size: .92rem; }
+@media print { #ses-araclari, #kayit-alani, #ses-durum { display: none; } }
