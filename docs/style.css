@@ -93,7 +93,7 @@ textarea, select { font-size: max(1rem, 16px); min-width: 0; }
 #hazirlik fieldset p { margin: .25rem 0; }
 
 #sunum { overflow-wrap: anywhere; }
-#sunum input {
+#sunum input, #odev-dosya {
   width: 100%; min-width: 0; min-height: 2.75rem; padding: .6rem;
   font: inherit; font-size: max(1rem, 16px);
   border: 1px solid var(--line); border-radius: .4rem;

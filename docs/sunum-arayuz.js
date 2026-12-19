@@ -1,8 +1,10 @@
+import { dosyaBagla } from './lib/metin-dosya.js';
 import { cumleOrtalamasi, rubrik, sunumCozumle, sunumIstemi, sunumMarkdown, sunumYaniti, sureMetni } from './lib/sunum.js';
 
 export function sunumArayuzu(kaydet) {
   const el = id => document.getElementById('sunum-' + id);
   const form = el('form');
+  dosyaBagla(el('metin'), el('metin-dosya'), el('metin-dosya-durum'), undefined, { sayfaAyir: true });
   const fields = ['metin', 'slayt', 'hedef', 'tur', 'dinleyici', 'claude'];
   let analysis;
   let scores;

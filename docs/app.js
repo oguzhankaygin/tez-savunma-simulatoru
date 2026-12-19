@@ -1,3 +1,4 @@
+import { dosyaBagla } from './lib/metin-dosya.js';
 import { maxOdevBytes, odevBoyutu, odevCozumle, odevTuru } from './lib/odev.js';
 import { olcutler, raporOlustur, markdownRapor, puanYaz } from './lib/prova.js';
 import { istemOlustur, claudeDogrula } from './lib/claude.js';
@@ -18,6 +19,7 @@ function kaydiBitir() {
   ses.durdur();
 }
 const form = byId('ayarlar');
+dosyaBagla(byId('odev'), byId('odev-dosya'), byId('odev-dosya-durum'), maxOdevBytes);
 let oturum = null;
 let claude = null;
 let reviewPrompt = false;
@@ -150,7 +152,7 @@ function renderControls() {
   const homeworkStatus = byId('odev-oturum-durum');
   homeworkStatus.textContent = locked ? (oturum.odevDurumu ?? '') : '';
   homeworkStatus.hidden = !homeworkStatus.textContent;
-  for (const id of [...fields, 'ornek', 'baslat']) byId(id).disabled = locked;
+  for (const id of [...fields, 'ornek', 'baslat', 'odev-dosya']) byId(id).disabled = locked;
   byId('baslat').textContent = oturum?.asama === 'bitti' ? 'Yeni çevrimdışı prova başlat' : 'Çevrimdışı provayı başlat';
 }
 

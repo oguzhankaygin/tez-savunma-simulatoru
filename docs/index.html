@@ -59,6 +59,9 @@
         <div class="field" id="odev-alani" hidden>
           <label for="odev">Ödev metnim (isteğe bağlı)</label>
           <textarea id="odev" maxlength="100000" rows="8" aria-describedby="odev-aciklama"></textarea>
+          <label for="odev-dosya">Dosyadan aç (PDF, Word .docx, .txt)</label>
+          <input type="file" id="odev-dosya" accept=".pdf,.docx,.txt,.md" aria-describedby="odev-dosya-durum">
+          <p class="status" id="odev-dosya-durum" aria-live="polite"></p>
           <p id="odev-aciklama">En fazla 100 KB. Alıntılı sorular için en az 80 sözcük girin.</p>
         </div>
         <div class="actions">
@@ -74,6 +77,9 @@
         <div class="field">
           <label for="sunum-metin">Konuşma metni</label>
           <textarea id="sunum-metin" rows="7" maxlength="100000" required aria-describedby="sunum-bolum-ipucu"></textarea>
+          <label for="sunum-metin-dosya">Dosyadan aç (PDF, Word .docx, .txt)</label>
+          <input type="file" id="sunum-metin-dosya" accept=".pdf,.docx,.txt,.md" aria-describedby="sunum-metin-dosya-durum">
+          <p class="status" id="sunum-metin-dosya-durum" aria-live="polite"></p>
           <p id="sunum-bolum-ipucu">Bölümleri boş satırla ayırın veya başlıkları “Slayt 1”, “#”, “---” ya da “[slayt]” ile işaretleyin.</p>
         </div>
         <div class="field">

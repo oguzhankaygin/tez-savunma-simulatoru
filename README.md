@@ -33,9 +33,18 @@ Süre tahmini duraklamaları, soruları ve slayt geçişlerini hesaba katmaz. Ya
 
 Sorular metindeki belirli kalıplarla seçilir. Prova, hocanızın sorabileceği her soruyu kapsamaz. Bir bulgunun doğruluğunu veya bir kaynağın güvenilirliğini kontrol etmez.
 
+## Dosyadan açma
+
+**Ödev metnim** veya **Konuşma metni** alanının altındaki **Dosyadan aç** ile PDF, Word (.docx), UTF-8 metin (.txt) veya Markdown (.md) dosyası seçin. Alan doluysa uygulama metni değiştirmeden önce onay ister.
+
+- Dosya en fazla 15 MB olabilir. PDF’nin ilk 80 sayfasındaki seçilebilir metin okunur. Taranmış görüntüler için OCR yapılmaz.
+- Her alan en fazla 100.000 karakter alır. Ödev metninde ayrıca 100.000 baytlık UTF-8 sınırı vardır. Metin kısaltılırsa veya sayfa atlanırsa alanın altında bilgi verilir.
+- Dosya cihazınızda okunur ve sunucuya gönderilmez. Dosyanın kendisi saklanmaz. **Verilerimi bu tarayıcıda sakla** açıksa aktarılan metin diğer form verileriyle birlikte localStorage’a yazılır.
+- PDF.js 4.10.38 uygulamayla birlikte dağıtılır ([Apache-2.0 lisansı](docs/lib/vendor/pdfjs-LICENSE)). PDF okuyucuyu çevrimdışı kullanmak için ilk PDF’yi service worker kurulduktan sonra internete bağlıyken açın. Okuyucu dosyaları bu sırada önbelleğe alınır.
+
 ## Gizlilik
 
-Sunucu, API anahtarı ve harici kütüphane gerekmez. Mikrofon yalnızca **Yanıtımı kaydet** düğmesine bastığınızda, tarayıcının izniyle açılır ve kayıt bitince kapanır. Prova verileri tarayıcıda işlenir. Saklama kutusu açıkken bu tarayıcının localStorage alanına yazılır. Kutuyu kaldırmak kalıcı kopyayı siler. **Verilerimi sil** düğmesi açık sayfadaki prova verilerini ve saklanan kopyayı siler. Daha önce panoya kopyaladığınız veya Claude’a yapıştırdığınız metinleri ilgili yerde ayrıca temizleyebilirsiniz. Claude’a yapıştırdığınız içerik Claude’a gönderilir.
+Prova için uygulama sunucusu veya API anahtarı gerekmez. Mikrofon yalnızca **Yanıtımı kaydet** düğmesine bastığınızda, tarayıcının izniyle açılır ve kayıt bitince kapanır. Prova verileri tarayıcıda işlenir. Saklama kutusu açıkken bu tarayıcının localStorage alanına yazılır. Kutuyu kaldırmak kalıcı kopyayı siler. **Verilerimi sil** düğmesi açık sayfadaki prova verilerini ve saklanan kopyayı siler. Daha önce panoya kopyaladığınız veya Claude’a yapıştırdığınız metinleri ilgili yerde ayrıca temizleyebilirsiniz. Claude’a yapıştırdığınız içerik Claude’a gönderilir.
 
 ## Yerel çalıştırma
 
