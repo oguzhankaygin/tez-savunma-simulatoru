@@ -81,4 +81,4 @@ Testler Node.js 22 ile çalışır.
 
 ## Gerekli bilgiler
 
-Yok.
+- İsteğe bağlı: "Derste söz alma provası" görev metinlerini, takip sorularının tonunu ve destek notunu bir psikolojik danışman (PDR) gözden geçirebilir. Mod tanı koymaz, terapi yerine geçmez.
