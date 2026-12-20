@@ -12,6 +12,15 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 2. **Claude’da aç.** Canlı jüri istemi, Claude’da tek tek soru soran üç üyeli bir jüri canlandırır. Yanıtlarımı değerlendir istemi, çevrimdışı provada tamamlanan yazılı yanıtları içerir. Panoya alınan istemi açılan Claude sekmesine kendiniz yapıştırın. Tarayıcı kopyalamaya izin vermezse hazırlanmış istemi sayfadan seçip kopyalayabilirsiniz.
 3. **Claude’un yanıtını yapıştır.** Claude’un verdiği değerlendirme JSON’unu içe aktarın. Canlı jüri yaptıysanız kendi yazılı yanıtlarınızı da ayrı alana ekleyin. Alıntısı doğrulanamayan soru ayrıntıları elenir ve raporda elenen öğe sayısı gösterilir.
 
+## Derste söz alma provası
+
+1. Ders notunuzu veya slayt metnini yapıştırın ya da **Dosyadan aç** ile seçin. Boş bırakırsanız temsilî bir ders örneği kullanılır.
+2. Soru sorma, kibarca itiraz etme, fikrinizi savunma veya anlamadığınızı söyleme görevlerinden birini seçip **Görevi göster** düğmesine basın. İlk basamakta örnek cümleyi okuyun, ikincide kendi sözlerinizle anlatın. Üçüncüde **Takip sorusuna geç** ile kısa bir soruyu da yanıtlayın. Otomatik okuma için cihazda yerel Türkçe ses gerekir.
+3. Kaygınızı önce ve sonra 0–10 arasında işaretleyin. İsterseniz 10 saniye hazırlanın. Sesli söyleyebilir, kaydedebilir veya yazabilirsiniz. Yeni ses kaydı öncekinin yerini alır. Tur bitince yazılı yanıtlar ve ses kaydı silinir. Notu veya görevi değiştirmek için önce turu bitirin. **Atladım** seçerek turu günlüğe ekleyebilir veya kaydetmeden geçebilirsiniz.
+4. Gerçek derste söz aldığınızı o turun kaydında, sonradan da **Geçmiş provalar** altında işaretleyebilirsiniz. Her katılım için tek kayıt işaretleyin. Katılım, işaretlediğiniz haftada sayılır. Haftalık özet yerel saatle pazartesiden beri günlüğe eklenen tüm turları sayar. Kaygı değişimi son puandan ilk puan çıkarılarak hesaplanır. Hedef, o hafta “Söyledim” seçilen en yüksek basamağın bir üstüdür. İlk hedef 1, en yüksek hedef 3’tür.
+5. Günlüğü Markdown olarak indirebilirsiniz. Bu modda yalnız günlük kayıtları **Verilerimi bu tarayıcıda sakla** onayıyla saklanır. **Verilerimi sil** ile temizlenir. Ders notu, yanıtlar ve ses kaydı kalıcı olarak saklanmaz.
+6. İsterseniz hoca veya sınıf arkadaşı rolünü seçip **Claude’da aç** ile hazırlanan istemi Claude’a yapıştırın. İstem ders notunu içerir. Dönen JSON’u aynı bölüme yapıştırıp doğrulayın. Alıntı notla birebir eşleşmelidir. Geri bildirimin doğruluğu denetlenmez.
+
 ## Sunum metni provası
 
 1. **Konuşma metni** alanına metninizi yapıştırın, hedef dakikayı ve türü seçin. Ders, tez veya bitirme sunumu ile burs ya da staj mülakatı için kısa tanıtım metinlerini çözümleyebilirsiniz.
@@ -35,11 +44,11 @@ Sorular metindeki belirli kalıplarla seçilir. Prova, hocanızın sorabileceği
 
 ## Dosyadan açma
 
-**Ödev metnim** veya **Konuşma metni** alanının altındaki **Dosyadan aç** ile PDF, Word (.docx), UTF-8 metin (.txt) veya Markdown (.md) dosyası seçin. Alan doluysa uygulama metni değiştirmeden önce onay ister.
+**Ödev metnim**, **Ders notu veya slayt metni** veya **Konuşma metni** alanının altındaki **Dosyadan aç** ile PDF, Word (.docx), UTF-8 metin (.txt) veya Markdown (.md) dosyası seçin. Alan doluysa uygulama metni değiştirmeden önce onay ister.
 
 - Dosya en fazla 15 MB olabilir. PDF’nin ilk 80 sayfasındaki seçilebilir metin okunur. Taranmış görüntüler için OCR yapılmaz.
 - Her alan en fazla 100.000 karakter alır. Ödev metninde ayrıca 100.000 baytlık UTF-8 sınırı vardır. Metin kısaltılırsa veya sayfa atlanırsa alanın altında bilgi verilir.
-- Dosya cihazınızda okunur ve sunucuya gönderilmez. Dosyanın kendisi saklanmaz. **Verilerimi bu tarayıcıda sakla** açıksa aktarılan metin diğer form verileriyle birlikte localStorage’a yazılır.
+- Dosya cihazınızda okunur ve sunucuya gönderilmez. Dosyanın kendisi saklanmaz. Söz alma provası dışında **Verilerimi bu tarayıcıda sakla** açıksa aktarılan metin diğer form verileriyle birlikte localStorage’a yazılır.
 - PDF.js 4.10.38 uygulamayla birlikte dağıtılır ([Apache-2.0 lisansı](docs/lib/vendor/pdfjs-LICENSE)). PDF okuyucuyu çevrimdışı kullanmak için ilk PDF’yi service worker kurulduktan sonra internete bağlıyken açın. Okuyucu dosyaları bu sırada önbelleğe alınır.
 
 ## Gizlilik

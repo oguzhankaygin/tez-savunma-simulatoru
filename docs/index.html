@@ -18,6 +18,7 @@
     <div class="container">
       <h1>Sözlü Tez Savunma Simülatörü</h1>
       <p>Sunum metninizi prova edin ve çalışmanıza uygun jüri sorularını yanıtlayın.</p>
+      <a href="#soz">Derste söz alma provası</a>
     </div>
   </header>
   <main class="container">
@@ -151,6 +152,96 @@
         </div>
         <div id="sunum-claude-sonuc"></div>
       </div>
+    </section>
+
+    <section id="soz" class="card" aria-labelledby="soz-baslik">
+      <h2 id="soz-baslik">Derste söz alma provası</h2>
+      <p>Bir cümleyle başlayın. İstediğiniz zaman atlayabilir veya aynı adımı tekrarlayabilirsiniz.</p>
+      <form id="soz-form">
+        <div class="field">
+          <label for="soz-not">Ders notu veya slayt metni (isteğe bağlı)</label>
+          <textarea id="soz-not" rows="3" maxlength="100000" placeholder="Genel bir örnek için boş bırakın."></textarea>
+          <label for="soz-dosya">Dosyadan aç (PDF, DOCX, TXT, MD)</label>
+          <input id="soz-dosya" type="file" accept=".pdf,.docx,.txt,.md">
+          <span id="soz-dosya-durum" role="status"></span>
+        </div>
+        <div class="grid">
+          <label class="field">Görev<select id="soz-tur"></select></label>
+          <label class="field">Basamak<select id="soz-basamak"></select></label>
+        </div>
+        <div class="actions"><button type="button" id="soz-baslat">Görevi göster</button></div>
+        <div id="soz-kart" hidden>
+          <h3 id="soz-gorev" tabindex="-1"></h3>
+          <blockquote id="soz-alinti" class="preserve"></blockquote>
+          <p id="soz-yonerge"></p>
+          <p>Örnek cümle (temsilî) · <strong id="soz-cumle"></strong></p>
+          <details>
+            <summary>Cümle başlatıcıları</summary>
+            <ul>
+              <li>Hocam, bu kavramı hangi durumlarda…</li>
+              <li>İzninizle farklı bir açıdan bakmak istiyorum, çünkü…</li>
+              <li>Bu görüşü destekleyen bir örnek…</li>
+              <li>Şu adımı tekrar açıklayabilir misiniz? Özellikle…</li>
+            </ul>
+          </details>
+          <label class="field">Önceki kaygım (0–10)<select id="soz-once"></select></label>
+          <div class="actions">
+            <button type="button" class="secondary" id="soz-hazirlan">10 saniye hazırlan</button>
+            <span id="soz-sayac" role="timer"></span>
+          </div>
+          <p>Sesli söyleyin, kaydedin veya yazın. Mikrofon kullanmak zorunlu değil. Tur bitince yazılı yanıtlar ve ses kaydı silinir.</p>
+          <label class="field">Yanıtım<textarea id="soz-yanit" rows="2"></textarea></label>
+          <button type="button" id="soz-takip" class="secondary">Takip sorusuna geç</button>
+          <div id="soz-ek" hidden>
+            <h3 id="soz-soru" tabindex="-1"></h3>
+            <label class="field">Takip sorusuna yanıtım<textarea id="soz-ek-yanit" rows="2"></textarea></label>
+          </div>
+      <div id="soz-ses-araclari" class="actions" hidden>
+        <button id="soz-soru-oku" type="button" class="secondary">Sesli oku</button>
+        <label id="soz-otomatik-oku-alani" class="check"><input id="soz-otomatik-oku" type="checkbox" checked> Takip sorusunu otomatik oku</label>
+        <button id="soz-kayit-dugme" type="button" class="secondary" aria-pressed="false">Yanıtımı kaydet</button>
+        <span id="soz-kayit-sure"></span>
+      </div>
+      <p id="soz-ses-durum" role="status"></p>
+      <div id="soz-kayit-alani" hidden>
+        <p id="soz-kayit-bilgi"></p>
+        <audio id="soz-kayit-oynatici" controls preload="metadata"></audio>
+        <p class="ses-not">Kayıt yalnızca bu sayfada tutulur. Yeni kayıt öncekinin yerini alır. Turu bitirdiğinizde ses kaydı ve yazılı yanıtlar silinir.</p>
+      </div>
+          <h3>Öz değerlendirme</h3>
+          <div class="grid">
+            <label class="field">Sonraki kaygım (0–10)<select id="soz-sonra"></select></label>
+            <label class="field">Nasıl geçti?<select id="soz-sonuc"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="soz-gercek"> Gerçek derste söz aldım</label>
+          <div class="actions">
+            <button type="submit">Günlüğe ekle</button>
+            <button type="button" class="secondary" id="soz-kapat">Kaydetmeden geç</button>
+          </div>
+        </div>
+        <p id="soz-durum" role="status"></p>
+        <details id="soz-claude">
+          <summary>Claude’da hoca veya sınıf arkadaşıyla prova</summary>
+          <p>İstem ders notunuzu içerir. Açılan sekmeye kendiniz yapıştırın.</p>
+          <label class="field">Rol<select id="soz-rol"><option>Hoca</option><option>Sınıf arkadaşı</option></select></label>
+          <button type="button" id="soz-ac">Claude’da aç</button>
+          <div id="soz-aktar" hidden>
+            <label class="field">Hazır istem<textarea id="soz-istem" rows="4" readonly></textarea></label>
+            <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude’da aç</a>
+          </div>
+          <p id="soz-pano" role="status"></p>
+          <label class="field">Claude yanıtı (JSON)<textarea id="soz-json" rows="3" maxlength="100000"></textarea></label>
+          <button type="button" id="soz-dogrula">Yanıtı doğrula</button>
+          <p id="soz-bildirim" class="preserve" role="status"></p>
+        </details>
+      </form>
+      <h3>Katılım günlüğü</h3>
+      <p id="soz-ozet" role="status"></p>
+      <p>Yalnızca günlük kayıtları <a href="#sakla">saklama onayıyla</a> bu tarayıcıda kalır.</p>
+      <p>Her söz alışınızı yalnızca bir kez işaretleyin. Katılım, işaretlediğiniz haftada sayılır.</p>
+      <details><summary>Geçmiş provalar</summary><ol id="soz-gecmis"></ol></details>
+      <button type="button" id="soz-indir" class="secondary">Günlüğü Markdown indir</button>
+      <p class="ses-not">Kaygınız ciddi ve sürekli ise okulunuzun psikolojik danışmanlık birimine (PDR/SKS) başvurabilirsiniz.</p>
     </section>
 
     <section id="hazirlik" class="card" aria-labelledby="hazirlik-baslik" hidden>

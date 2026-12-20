@@ -1,8 +1,8 @@
 import { KAYIT_SINIRI_MS, kayitTuruSec, mikrofonHatasi, sureBicimle, turkceSesSec } from './lib/ses.js';
 
 // Jüri sorusunu cihazın konuşma sentezleyicisiyle okur ve sözlü yanıtı yalnızca bu sayfada kaydeder.
-export function sesArayuzu({ kayitAlindi = () => {} } = {}) {
-  const byId = id => document.getElementById(id);
+export function sesArayuzu({ onEk = '', yalnizYerel = false, kayitAlindi = () => {} } = {}) {
+  const byId = id => document.getElementById(onEk + id);
   const sentez = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
   const kayitVar = Boolean(navigator.mediaDevices?.getUserMedia) && 'MediaRecorder' in window;
   const durum = byId('ses-durum');
@@ -23,6 +23,10 @@ export function sesArayuzu({ kayitAlindi = () => {} } = {}) {
     const soz = new SpeechSynthesisUtterance(soruMetni);
     soz.lang = 'tr-TR';
     const ses = turkceSesSec(sentez.getVoices());
+    if (yalnizYerel && !ses?.localService) {
+      durum.textContent = 'Cihazda yerel Türkçe ses bulunamadı. Metni ekrandan takip edebilirsiniz.';
+      return;
+    }
     if (ses) soz.voice = ses;
     else durum.textContent = 'Cihazda Türkçe ses bulunamadı; soru varsayılan sesle okunuyor.';
     soz.rate = 0.95;
@@ -92,9 +96,17 @@ export function sesArayuzu({ kayitAlindi = () => {} } = {}) {
       durum.textContent = 'Kayıt tamamlandı.';
       kayitAlindi();
     });
-    akis.getTracks().forEach(iz => iz.addEventListener('ended', () => durdur()));
+    akis.getTracks().forEach(iz => iz.addEventListener('ended', () => {
+      if (etkin === kayit) durdur();
+    }));
     etkin = kayit;
-    kaydedici.start(1000);
+    try {
+      kaydedici.start(1000);
+    } catch (hata) {
+      kapat(kayit);
+      durum.textContent = mikrofonHatasi(hata);
+      return;
+    }
     const guncelle = () => {
       const gecen = Date.now() - kayit.baslangic;
       byId('kayit-sure').textContent = `Kayıt ${sureBicimle(gecen)} / ${sureBicimle(KAYIT_SINIRI_MS)}`;
@@ -120,6 +132,7 @@ export function sesArayuzu({ kayitAlindi = () => {} } = {}) {
 
   function sifirla() {
     surum++;
+    soruMetni = '';
     sentez?.cancel();
     const kayit = etkin;
     if (kayit) {
@@ -139,6 +152,13 @@ export function sesArayuzu({ kayitAlindi = () => {} } = {}) {
       sifirla();
       soruMetni = metin;
       if (otomatik && byId('otomatik-oku').checked) oku();
+    },
+    takipOku(metin) {
+      durum.textContent = '';
+      bekleyeniIptal();
+      durdur();
+      soruMetni = metin;
+      if (byId('otomatik-oku').checked) oku();
     },
     kayitDevam: () => Boolean(etkin),
     durdur,

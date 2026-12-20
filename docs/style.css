@@ -93,7 +93,7 @@ textarea, select { font-size: max(1rem, 16px); min-width: 0; }
 #hazirlik fieldset p { margin: .25rem 0; }
 
 #sunum { overflow-wrap: anywhere; }
-#sunum input, #odev-dosya {
+#sunum input, #soz-dosya, #odev-dosya {
   width: 100%; min-width: 0; min-height: 2.75rem; padding: .6rem;
   font: inherit; font-size: max(1rem, 16px);
   border: 1px solid var(--line); border-radius: .4rem;
@@ -122,3 +122,12 @@ textarea, select { font-size: max(1rem, 16px); min-width: 0; }
 #kayit-alani audio { width: 100%; max-width: 32rem; }
 .ses-not { color: var(--muted); font-size: .92rem; }
 @media print { #ses-araclari, #kayit-alani, #ses-durum { display: none; } }
+
+#soz { overflow-wrap: anywhere; }
+#soz form, #soz form > *, #soz audio { min-width: 0; max-width: 100%; }
+#soz-kart { padding-block: 1rem; border-block: 1px solid var(--line); }
+#soz-kart > :first-child { margin-top: 0; }
+#soz .actions, #soz .field, #soz .ses-not { margin-block: .75rem; }
+#soz p:empty { margin: 0; }
+#soz-ozet { white-space: pre-line; }
+#soz audio { width: 100%; }

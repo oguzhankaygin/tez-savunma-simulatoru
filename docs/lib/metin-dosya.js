@@ -298,4 +298,5 @@ export function dosyaBagla(alan, giris, durum, baytSiniri, secenek = {}) {
       if (okuma === sira) durum.textContent = hata.message;
     }
   });
+  return iptal;
 }

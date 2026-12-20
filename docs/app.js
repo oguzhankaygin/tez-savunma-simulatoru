@@ -1,3 +1,4 @@
+import { sozArayuzu } from './soz-arayuz.js';
 import { dosyaBagla } from './lib/metin-dosya.js';
 import { maxOdevBytes, odevBoyutu, odevCozumle, odevTuru } from './lib/odev.js';
 import { olcutler, raporOlustur, markdownRapor, puanYaz } from './lib/prova.js';
@@ -11,6 +12,7 @@ const storageKey = 'tez-savunma-simulatoru-veri-v1';
 const fields = ['ozet', 'taslak', 'alan', 'tur', 'sure', 'odev'];
 const selfKeys = ['aciklik', 'kanit', 'tutarlilik', 'ozguven'];
 const optionalFields = ['canli-yanitlar', 'claude-json'];
+const soz = sozArayuzu(save, istemAc, markdownIndir);
 const sunum = sunumArayuzu(save);
 const ses = sesArayuzu({ kayitAlindi: () => { byId('sesli').checked = true; clearAnswerValidity(); save(); } });
 function kaydiBitir() {
@@ -51,7 +53,7 @@ function save() {
   if (!byId('sakla').checked) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      input: inputData(), sunum: sunum.snapshot(), oturum, claude, reviewPrompt, checked: [...checked],
+      input: inputData(), gunluk: soz.snapshot(), sunum: sunum.snapshot(), oturum, claude, reviewPrompt, checked: [...checked],
       draft: {
         yanit: byId('yanit').value, sesli: byId('sesli').checked,
         puanlar: Object.fromEntries(selfKeys.map(key => [key, byId('puan-' + key).value]))
@@ -427,19 +429,27 @@ async function openClaude(mode) {
   }
   const prompt = istemOlustur(mode, input, answers);
   save();
-  const field = byId('istem');
-  field.value = prompt;
   byId('istem-alani').hidden = false;
+  return istemAc(prompt, byId('istem'), status);
+}
+
+let panoSurumu = 0;
+async function istemAc(prompt, field, bildir) {
+  const surum = ++panoSurumu;
+  field.value = prompt;
+  const guncel = () => surum === panoSurumu && field.value === prompt;
   try {
     await navigator.clipboard.writeText(prompt);
   } catch {
+    if (!guncel()) return;
     field.focus();
     field.select();
-    status('Otomatik kopyalama başarısız oldu. Seçili istemi kopyalayıp Claude’u açın.');
+    bildir('Otomatik kopyalama başarısız oldu. Seçili istemi kopyalayıp Claude’u açın.');
     return;
   }
+  if (!guncel()) return;
   window.open('https://claude.ai/new', '_blank', 'noopener');
-  status('İstem panoya kopyalandı. Claude sekmesi açılmadıysa hazır istemin altındaki bağlantıyı kullanın.');
+  bildir('İstem panoya kopyalandı. Claude sekmesi açılmadıysa hazır istemin altındaki bağlantıyı kullanın.');
 }
 
 byId('canli').addEventListener('click', () => openClaude('canli'));
@@ -464,14 +474,18 @@ byId('claude-form').addEventListener('submit', event => {
 
 byId('indir').addEventListener('click', () => {
   const records = oturum?.asama === 'bitti' ? oturum.kayitlar : [];
-  const url = URL.createObjectURL(new Blob([markdownRapor(records, claude, oturum?.neden)], { type: 'text/markdown;charset=utf-8' }));
+  markdownIndir(markdownRapor(records, claude, oturum?.neden), 'tez-savunma-raporu.md');
+});
+
+function markdownIndir(metin, ad) {
+  const url = URL.createObjectURL(new Blob([metin], { type: 'text/markdown;charset=utf-8' }));
   const link = create('a', undefined, document.body);
   link.href = url;
-  link.download = 'tez-savunma-raporu.md';
+  link.download = ad;
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+}
 byId('yazdir').addEventListener('click', () => window.print());
 
 byId('sakla').addEventListener('change', event => {
@@ -485,6 +499,7 @@ byId('sakla').addEventListener('change', event => {
 
 byId('sil').addEventListener('click', () => {
   const removed = removeSaved();
+  soz.reset();
   sunum.reset();
   ses.sifirla();
   clearInterval(timer);
@@ -518,6 +533,7 @@ function restore() {
     renderHomeworkFields();
     for (const key of optionalFields) byId(key).value = saved.optional?.[key] ?? '';
     byId('sakla').checked = true;
+    soz.restore(saved.gunluk);
     sunum.restore(saved.sunum);
     oturum = saved.oturum;
     claude = saved.claude;
